@@ -1,5 +1,9 @@
 # Constraint Geometry
 
+[Quadratic Invariants and Relational Distance](https://standardgalactic.github.io/calculus/Quadratic-Invariants-and-Relational-Distance.pdf)
+
+* [How Pythagoras Links Algorithms to Spacetime](https://standardgalactic.github.io/calculus/quadratic-invariants-oscilloscope.html)
+
 [The Geometry of Distinction](https://standardgalactic.github.io/calculus/geometry-of-distinction.pdf)
 
 [Possibility Space](https://github.com/standardgalactic/calculus/tree/main/baseline/README.md)

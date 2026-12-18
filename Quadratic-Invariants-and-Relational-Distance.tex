@@ -1,0 +1,1235 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{tikz-3dplot}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,calc,angles,quotes,patterns,positioning,decorations.pathreplacing,3d}
+\definecolor{geomblue}{RGB}{35,85,145}
+\definecolor{geomred}{RGB}{165,55,45}
+\definecolor{geomgreen}{RGB}{45,115,90}
+\tikzset{
+ geomaxis/.style={-{Latex[length=2mm]},thin,black!70},
+ geomcurve/.style={thick,geomblue},
+ geomprojection/.style={densely dashed,thin,black!50},
+ geomplane/.style={fill=geomblue!8,draw=black!30,thin},
+ geomvector/.style={-{Latex[length=2.5mm]},thick,geomred}}
+\usepackage[font=small,labelfont=bf,margin=0.4cm]{caption}
+
+\setstretch{1.08}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.2em}
+
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\trans}{\mathsf{T}}
+
+\title{Quadratic Invariants and Relational Distance}
+\author{Flyxion\\Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+The trigonometric identity, the law of cosines, the Cartesian distance formula, cosine similarity, the Jaccard distance, and the Lorentzian interval are ordinarily taught as separate topics belonging to elementary geometry, analytic geometry, linear algebra, information science, and relativity. They share, however, an algebraic organization built on quadratic forms, projection, inner products, and the comparison of distinguishable configurations. Four operations on that organization are distinguished: a change of coordinates that leaves the metric untouched, a change of figure that preserves quadratic scaling, a change of normalization that yields a different distance, and a change of signature that yields a different geometry. Each is traced through its characteristic formulas, with attention to what each preserves, what it discards, and which apparently equivalent constructions in fact differ in metric structure. The Jaccard distance is expressed exactly in Euclidean quantities and is nonetheless shown to admit no isometric Euclidean embedding, although its square root does embed in Hilbert space. The same distinction, between a transformation of representation and a transformation of the structure represented, supplies a criterion for assessing the proliferation of geometric animations in contemporary mathematical communication, where the number of available depictions greatly exceeds the number of mathematical results they depict.
+\end{abstract}
+
+\vspace{1.5em}
+\noindent\textbf{Keywords:} trigonometric identities, quadratic forms, Euclidean metric, cosine similarity, Jaccard distance, Minkowski interval, representation.
+
+\clearpage
+\setcounter{page}{1}
+
+%==============================================================
+\section{The Proliferation of Representations}
+%==============================================================
+
+A recurrent feature of contemporary mathematical communication is the presentation of familiar algebraic relationships through elaborate geometric animations. The sinusoidal function becomes the projection of a rotating point; the complex exponential becomes a helix; multiplication becomes a transformation of area; differentiation becomes the motion of a tangent; and abstract computational processes become trajectories through constructed state spaces.
+
+Such representations can possess considerable pedagogical utility. The possibility of assigning a geometric interpretation to an algebraic expression is nevertheless not, by itself, a remarkable mathematical achievement. Mathematics is representationally plastic enough that an enormous variety of expressions can be embedded in geometric spaces, interpreted as transformations, or associated with trajectories, surfaces, partitions, and relations. Any real-valued function $f$ on a set $X$ can be associated with its graph,
+\[
+\Gamma_f=\{(x,f(x)):x\in X\},
+\]
+any relation admits a representation as a bipartite graph, a finite collection of predicates can be encoded by Boolean vectors, and a sequence of operations can be encoded as a path through a directed graph of admissible states.
+
+Such constructions do not necessarily confer a useful geometry on the objects represented. They establish only that a correspondence is available. The mathematical question is whether the correspondence preserves or exposes a structure of consequence.
+
+The elementary relationship between sine and cosine provides an accessible point of departure. From it one proceeds through the law of cosines to the Cartesian distance formula, then to the inner-product structure of vector spaces of arbitrary dimension, to measures of similarity and dissimilarity defined over finite sets, and finally to the indefinite quadratic form of Lorentzian geometry. The progression displays a remarkable unity of construction and also a definite limit to that unity. Some formulas that look distinct are coordinate manifestations of a single structure, whereas others introduce an additional operation that changes the structure itself.
+
+%==============================================================
+\section{Trigonometry as a Theory of Relational Projection}
+%==============================================================
+
+Elementary trigonometry is frequently introduced through the mnemonic SOH-CAH-TOA, which associates the sine, cosine, and tangent with ratios between the sides of a right triangle. For an acute angle $\theta$ with opposite side $O$, adjacent side $A$, and hypotenuse $H$,
+\[
+\sin\theta=\frac{O}{H},\qquad
+\cos\theta=\frac{A}{H},\qquad
+\tan\theta=\frac{O}{A}=\frac{\sin\theta}{\cos\theta}.
+\]
+The functions are not independently stipulated numerical procedures. They express different relational aspects of one geometric configuration. The distinction between sine and cosine arises from the designation of one side as opposite and another as adjacent, a designation that reverses when the complementary angle is selected. Since the two acute angles of a right triangle satisfy $\theta+\phi=\pi/2$, interchanging the opposite and adjacent sides gives
+\[
+\sin\theta=\cos\phi=\cos\!\left(\frac{\pi}{2}-\theta\right).
+\]
+The cosine is therefore the sine of the complementary angle, a relationship already encoded in its name. Dividing the Pythagorean relation $O^2+A^2=H^2$ by $H^2$ produces the fundamental identity
+\[
+\sin^2\theta+\cos^2\theta=1,
+\]
+which establishes that sine and cosine are constrained components of one normalized configuration. Neither can vary independently of the other without violating the underlying relation. Trigonometry may accordingly be regarded as an elementary theory of relational projection: the functions specify how a configuration is decomposed relative to a chosen orientation, and the Pythagorean identity expresses the invariant magnitude that survives the decomposition.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=3.2]
+\draw[geomaxis] (-0.15,0)--(1.25,0) node[right]{$x$};
+\draw[geomaxis] (0,-0.15)--(0,1.25) node[above]{$y$};
+\draw[black!45,thin] (0,0) circle (1);
+\def\th{35}
+\coordinate (P) at ({cos(\th)},{sin(\th)});
+\draw[geomprojection] (P)--({cos(\th)},0);
+\draw[geomprojection] (P)--(0,{sin(\th)});
+\draw[geomcurve,very thick] (0,0)--({cos(\th)},0) node[midway,below]{$\cos\theta$};
+\draw[geomgreen,very thick] (0,0)--(0,{sin(\th)}) node[midway,left]{$\sin\theta$};
+\draw[geomvector] (0,0)--(P);
+\fill (P) circle (0.012);
+\node[above right] at (P) {$(\cos\theta,\sin\theta)$};
+\draw (0.26,0) arc (0:\th:0.26);
+\node at (0.36,0.095) {$\theta$};
+\draw[geomgreen] (0.0,0.45) arc (90:\th:0.45);
+\node[geomgreen] at (0.30,0.40) {$\tfrac{\pi}{2}-\theta$};
+\draw[black!60] ({cos(\th)-0.035},0)--({cos(\th)-0.035},0.035)--({cos(\th)},0.035);
+\end{tikzpicture}
+\caption{The unit circle as the source of the elementary ratios. The hypotenuse has unit length, so the horizontal and vertical legs of the right triangle are $\cos\theta$ and $\sin\theta$, and each is the orthogonal projection of the radius onto one axis. The complementary angle $\pi/2-\theta$ exchanges the roles of the two legs, which is the geometric content of $\sin\theta=\cos(\pi/2-\theta)$. The constraint $\sin^2\theta+\cos^2\theta=1$ is the Pythagorean theorem for this triangle, and the invariant preserved by the decomposition is the length of the radius.}
+\label{fig:unit}
+\end{figure}
+
+The conversion of one function into another can be accomplished in several ways, each of which illuminates a different structure. A phase translation gives
+\[
+\cos x=\sin\!\left(x+\frac{\pi}{2}\right),\qquad
+\sin x=\cos\!\left(x-\frac{\pi}{2}\right).
+\]
+Differentiation gives $\frac{d}{dx}\sin x=\cos x$. The Pythagorean identity gives $\cos x=\pm\sqrt{1-\sin^2x}$, with the sign determined only when the quadrant is known. The tangent gives $\cos\theta=\sin\theta/\tan\theta$ and $\sin\theta=\cos\theta\tan\theta$ wherever the expressions are defined. Each route is a different operation, a translation of phase, an infinitesimal generator, a constraint, or a ratio, applied to one underlying pair of coordinates.
+
+The remaining standard identities are consequences of a small number of relations. The Pythagorean family comprises $1+\tan^2x=\sec^2x$ and $1+\cot^2x=\csc^2x$ in addition to the fundamental identity. The quotient and reciprocal identities define $\tan x=\sin x/\cos x$, $\cot x=\cos x/\sin x$, $\csc x=1/\sin x$, $\sec x=1/\cos x$, and $\cot x=1/\tan x$ wherever their denominators are nonzero. The cofunction identities extend the complementary-angle relation to $\tan x=\cot(\pi/2-x)$ and $\sec x=\csc(\pi/2-x)$. The symmetry identities record that $\sin(-x)=-\sin x$, $\cos(-x)=\cos x$, and $\tan(-x)=-\tan x$. The half-angle identities
+\[
+\sin^2\frac{x}{2}=\frac{1-\cos x}{2},\qquad
+\cos^2\frac{x}{2}=\frac{1+\cos x}{2}
+\]
+follow from the double-angle formulas of the next section. Most of this inventory can be reconstructed rather than memorized, since it descends from the compositional structure of rotation.
+
+%==============================================================
+\section{Rotation, Oscillation, and the Complex Exponential}
+%==============================================================
+
+The complex exponential provides a compact representation of the same relationship,
+\[
+e^{i\theta}=\cos\theta+i\sin\theta,
+\]
+whose real and imaginary parts are the Cartesian coordinates of a point on the unit circle. Its modulus is invariant, $\abs{e^{i\theta}}^2=\cos^2\theta+\sin^2\theta=1$. Multiplication by another unit exponential produces a rotation, $e^{i\theta}e^{i\phi}=e^{i(\theta+\phi)}$. Expanding the left-hand side as $(\cos\theta+i\sin\theta)(\cos\phi+i\sin\phi)$ and equating real and imaginary parts yields the angle-addition identities
+\begin{align*}
+\cos(\theta+\phi)&=\cos\theta\cos\phi-\sin\theta\sin\phi,\\
+\sin(\theta+\phi)&=\sin\theta\cos\phi+\cos\theta\sin\phi,
+\end{align*}
+and, from the quotient, $\tan(\theta\pm\phi)=(\tan\theta\pm\tan\phi)/(1\mp\tan\theta\tan\phi)$. Setting $\phi=\theta$ gives the double-angle formulas $\sin2\theta=2\sin\theta\cos\theta$ and
+\[
+\cos2\theta=\cos^2\theta-\sin^2\theta=2\cos^2\theta-1=1-2\sin^2\theta.
+\]
+Iterating the same product $n$ times gives De Moivre's identity, $(\cos x+i\sin x)^n=\cos nx+i\sin nx$. Euler's formula also yields $\cos x=(e^{ix}+e^{-ix})/2$ and $\sin x=(e^{ix}-e^{-ix})/(2i)$. In this exponential setting a quarter turn is multiplication by $i$:
+\[
+ie^{ix}=e^{i(x+\pi/2)}=-\sin x+i\cos x.
+\]
+On the unit-frequency sinusoids, conversion between sine and cosine is thus a phase translation, a differentiation, or a quarter-turn rotation of the complex plane, three descriptions of one operation. The coincidence is special to unit frequency, since $\frac{d}{dt}\sin\omega t=\omega\cos\omega t$ introduces a scaling that phase translation does not.
+
+The same structure admits a real matrix representation,
+\[
+R(\theta)=\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix},
+\qquad R(\theta)R(\phi)=R(\theta+\phi),\qquad R(\theta)^{\trans}R(\theta)=I.
+\]
+The last identity expresses the preservation of Euclidean magnitude under rotation. The infinitesimal generator of the rotation group is
+\[
+K=\begin{pmatrix}0&-1\\ 1&0\end{pmatrix},\qquad K^2=-I,
+\]
+so that $R(\theta)=e^{\theta K}=I\cos\theta+K\sin\theta$. Equivalently, the coordinate pair obeys a closed linear system,
+\[
+\frac{d}{dx}\begin{pmatrix}\cos x\\ \sin x\end{pmatrix}=K\begin{pmatrix}\cos x\\ \sin x\end{pmatrix}.
+\]
+The sine and cosine are therefore not merely ratios extracted from static triangles. They are the coordinate functions of a continuous transformation generated by an operator whose square is the negative identity. This connects elementary trigonometry to complex analysis, to linear differential equations, and to the theory of Lie groups.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=3]
+\def\ta{30}\def\tb{58}
+\draw[black!35,thin] (0,0) circle (1);
+\draw[geomaxis,black!60] (0,0)--(1.1,0) node[right]{$R(0)e_1$};
+\draw[densely dashed,black!50] (0,0)--(0,1);
+\draw[geomaxis,geomblue] (0,0)--({1.1*cos(\ta)},{1.1*sin(\ta)}) node[above right]{$R(\theta)e_1$};
+\draw[densely dashed,geomblue!70] (0,0)--({cos(\ta+90)},{sin(\ta+90)});
+\draw[geomaxis,geomred] (0,0)--({1.1*cos(\tb)},{1.1*sin(\tb)}) node[above right]{$R(\theta+\phi)e_1$};
+\draw[densely dashed,geomred!70] (0,0)--({cos(\tb+90)},{sin(\tb+90)});
+\draw[geomblue] (0.4,0) arc (0:\ta:0.4);
+\node[geomblue] at (0.5,0.1) {$\theta$};
+\draw[geomred] ({0.55*cos(\ta)},{0.55*sin(\ta)}) arc (\ta:\tb:0.55);
+\node[geomred] at ({0.68*cos((\ta+\tb)/2)},{0.68*sin((\ta+\tb)/2)}) {$\phi$};
+\end{tikzpicture}
+\caption{Successive rotations of an orthonormal frame. Solid arrows are the images of the first basis vector and dashed segments are the images of the second. Each frame remains orthonormal, so lengths and angles are preserved, and the composite of a rotation through $\theta$ and one through $\phi$ is the rotation through $\theta+\phi$. The additivity of the angle, which is the group law $R(\theta)R(\phi)=R(\theta+\phi)$, is the structure from which the angle-addition identities follow.}
+\label{fig:frames}
+\end{figure}
+
+\subsection{The helix as an augmented representation}
+
+A frequently circulated animation presents sine and cosine as orthogonal projections of a helix. The relevant parametrization is $\gamma(t)=(t,\cos t,\sin t)$. Projection onto the first two coordinates gives $(t,\cos t)$, projection onto the first and third gives $(t,\sin t)$, and projection onto the remaining plane gives the circle $(\cos t,\sin t)$. The helix is not a hidden dimension of trigonometry. It is obtained by adjoining the independent parameter $t$ to the two-dimensional rotational configuration, that is, by plotting the evolution of a rotation against its own parameter. The mathematical content of the construction is a relationship between parametrization and projection: different projections retain different aspects of a common process.
+
+The helix does retain information that the circular representation discards. Whereas $e^{it}=e^{i(t+2\pi)}$, one has $\gamma(t)\neq\gamma(t+2\pi)$. The augmented representation distinguishes successive revolutions that the circle identifies. It is therefore more than a decorative spatialization, although this additional information must be stated explicitly before it constitutes a substantive observation.
+
+%==============================================================
+
+\tdplotsetmaincoords{58}{-32}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[tdplot_main_coords,scale=0.95]
+\draw[geomaxis] (0,0,0)--(6.4,0,0) node[right]{$t$};
+\draw[geomaxis] (0,0,0)--(0,1.7,0) node[above]{$\cos t$};
+\draw[geomaxis] (0,0,0)--(0,0,1.7) node[above]{$\sin t$};
+% projections
+\draw[geomred,thick,domain=0:720,samples=121,smooth,variable=\t] plot ({\t/120},{cos(\t)},-1.6);
+\draw[geomgreen,thick,domain=0:720,samples=121,smooth,variable=\t] plot ({\t/120},-1.6,{sin(\t)});
+\draw[black!60,thick,domain=0:360,samples=61,smooth,variable=\t] plot ({-0.4},{cos(\t)},{sin(\t)});
+% helix
+\draw[geomcurve,very thick,domain=0:720,samples=145,smooth,variable=\t] plot ({\t/120},{cos(\t)},{sin(\t)});
+% projection lines
+\foreach \t in {60,180,300,420,540,660}{
+ \draw[geomprojection] ({\t/120},{cos(\t)},{sin(\t)})--({\t/120},{cos(\t)},-1.6);
+ \draw[geomprojection] ({\t/120},{cos(\t)},{sin(\t)})--({\t/120},-1.6,{sin(\t)});
+}
+\node[geomred] at (5.9,1.5,-1.6) {$(t,\cos t)$};
+\node[geomgreen] at (5.9,-2.2,1.2) {$(t,\sin t)$};
+\node[geomblue] at (3.0,0.4,1.9) {$\gamma(t)$};
+\end{tikzpicture}
+\caption{The helix $\gamma(t)=(t,\cos t,\sin t)$ and its three orthogonal projections. Projection onto the plane containing the $t$ axis and the $\cos t$ axis gives the cosine wave, projection onto the plane containing the $t$ axis and the $\sin t$ axis gives the sine wave, and projection along the $t$ axis gives the unit circle. The circle identifies $t$ and $t+2\pi$, whereas the helix does not, so the augmented curve retains the winding number that each projection discards.}
+\label{fig:helix}
+\end{figure}
+
+\section{The Pythagorean Theorem Beyond Squares}
+%==============================================================
+
+The Pythagorean relation does not require squares. Let $F$ be a measurable planar figure of finite area $\mu(F)$ and let $F_s$ denote a geometrically similar copy scaled linearly by $s$, so that $\mu(F_s)=s^2\mu(F)$. For a right triangle with sides $a$, $b$ and hypotenuse $c$, the relation $a^2+b^2=c^2$ multiplied by $\mu(F)$ gives
+\[
+\mu(F_a)+\mu(F_b)=\mu(F_c).
+\]
+Triangles, semicircles, irregular polygons, and arbitrary similar figures erected on the three sides, with corresponding linear scales proportional to the sides, satisfy the same additive relation of areas. This generalization appears in Euclid's \emph{Elements}, Book VI, Proposition 31 \cite{euclid}. The square is a convenient representative of an entire equivalence class of admissible figures, and the governing principle is the quadratic homogeneity of area, not any privileged property of the square.
+
+
+\begin{figure}[H]
+\centering
+\newcommand{\triangleframe}{
+ \def\ax{0}\def\ay{0}\def\bx{4}\def\by{0}\def\cx{0}\def\cy{3}
+}
+\begin{minipage}{0.32\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.42]
+\fill[geomblue!10] (0,0)--(4,0)--(0,3)--cycle;
+\begin{scope}[shift={(0,0)},rotate=0]
+ \fill[geomblue!30] (0,0) arc[start angle=180,end angle=360,radius=2];
+ \draw[geomblue] (0,0) arc[start angle=180,end angle=360,radius=2];
+\end{scope}
+\begin{scope}[shift={(4,0)},rotate=143.13]
+ \fill[geomred!25] (0,0) arc[start angle=180,end angle=360,radius=2.5];
+ \draw[geomred] (0,0) arc[start angle=180,end angle=360,radius=2.5];
+\end{scope}
+\begin{scope}[shift={(0,3)},rotate=-90]
+ \fill[geomgreen!30] (0,0) arc[start angle=180,end angle=360,radius=1.5];
+ \draw[geomgreen] (0,0) arc[start angle=180,end angle=360,radius=1.5];
+\end{scope}
+\draw[thick] (0,0)--(4,0)--(0,3)--cycle;
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.42]
+\begin{scope}[shift={(0,0)},rotate=0]
+ \fill[geomblue!30] (0,0) rectangle (4,-4); \draw[geomblue] (0,0) rectangle (4,-4);
+\end{scope}
+\begin{scope}[shift={(4,0)},rotate=143.13]
+ \fill[geomred!25] (0,0) rectangle (5,-5); \draw[geomred] (0,0) rectangle (5,-5);
+\end{scope}
+\begin{scope}[shift={(0,3)},rotate=-90]
+ \fill[geomgreen!30] (0,0) rectangle (3,-3); \draw[geomgreen] (0,0) rectangle (3,-3);
+\end{scope}
+\fill[white] (0,0)--(4,0)--(0,3)--cycle;
+\draw[thick] (0,0)--(4,0)--(0,3)--cycle;
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.42]
+\begin{scope}[shift={(0,0)},rotate=0,scale=4]
+ \fill[geomblue!30,rounded corners=1pt] (0,0)--(0.15,-0.35)--(0.05,-0.8)--(0.5,-0.6)--(0.85,-0.9)--(1,0)--cycle;
+ \draw[geomblue,rounded corners=1pt] (0,0)--(0.15,-0.35)--(0.05,-0.8)--(0.5,-0.6)--(0.85,-0.9)--(1,0)--cycle;
+\end{scope}
+\begin{scope}[shift={(4,0)},rotate=143.13,scale=5]
+ \fill[geomred!25,rounded corners=1pt] (0,0)--(0.15,-0.35)--(0.05,-0.8)--(0.5,-0.6)--(0.85,-0.9)--(1,0)--cycle;
+ \draw[geomred,rounded corners=1pt] (0,0)--(0.15,-0.35)--(0.05,-0.8)--(0.5,-0.6)--(0.85,-0.9)--(1,0)--cycle;
+\end{scope}
+\begin{scope}[shift={(0,3)},rotate=-90,scale=3]
+ \fill[geomgreen!30,rounded corners=1pt] (0,0)--(0.15,-0.35)--(0.05,-0.8)--(0.5,-0.6)--(0.85,-0.9)--(1,0)--cycle;
+ \draw[geomgreen,rounded corners=1pt] (0,0)--(0.15,-0.35)--(0.05,-0.8)--(0.5,-0.6)--(0.85,-0.9)--(1,0)--cycle;
+\end{scope}
+\fill[white] (0,0)--(4,0)--(0,3)--cycle;
+\draw[thick] (0,0)--(4,0)--(0,3)--cycle;
+\end{tikzpicture}
+\end{minipage}
+\caption{The Pythagorean relation for similar figures erected on the sides of a right triangle with sides $3$, $4$, $5$. Left: semicircles. Centre: squares. Right: an irregular figure, drawn once and reproduced at the three linear scales. In each panel the areas on the legs sum to the area on the hypotenuse, because area is a quadratic function of linear scale, $\mu(F_s)=s^2\mu(F)$. The invariant is the quadratic homogeneity of measure, and the morphology of the figure is irrelevant to the identity.}
+\label{fig:pyth}
+\end{figure}
+
+For a $d$-dimensional measurable figure, uniform scaling gives $\mu_d(F_s)=s^d\mu_d(F)$, and whenever scale parameters satisfy $a^d+b^d=c^d$ the scaled figures satisfy $\mu_d(F_a)+\mu_d(F_b)=\mu_d(F_c)$. This connects geometric measure to the family of $p$-norms,
+\[
+\norm{\mathbf x}_p=\left(\sum_{i=1}^{n}\abs{x_i}^p\right)^{1/p},\qquad p\ge1.
+\]
+The exponent two is distinguished among them because it alone is tied to an inner product, to orthogonality, and to invariance under the full orthogonal group in dimension two or higher; the other $p$-norms retain only discrete symmetries such as coordinate permutations and sign changes.
+
+The extension to higher dimensions follows by recursion along mutually orthogonal directions. Writing $r_2^2=a^2+b^2$, $r_3^2=r_2^2+c^2$, and $r_4^2=r_3^2+d^2$, elimination of the intermediate quantities yields $r_4^2=a^2+b^2+c^2+d^2$, and in general
+\[
+r_n^2=\sum_{k=1}^{n}x_k^2.
+\]
+No new theorem is required at each stage. The dimensional extension is the recursive composition of orthogonal displacements, which is another instance of a compact generative principle supporting an indefinitely extensible family of geometric depictions.
+
+%==============================================================
+
+\tdplotsetmaincoords{65}{125}
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.52\textwidth}
+\centering
+\begin{tikzpicture}[tdplot_main_coords,scale=1.2]
+\def\a{3}\def\b{2}\def\c{1.6}
+\draw[black!35] (0,0,0)--(\a,0,0)--(\a,\b,0)--(0,\b,0)--cycle;
+\draw[black!35] (0,0,\c)--(\a,0,\c)--(\a,\b,\c)--(0,\b,\c)--cycle;
+\foreach \x/\y in {0/0,\a/0,\a/\b,0/\b}{\draw[black!35] (\x,\y,0)--(\x,\y,\c);}
+\draw[geomcurve,thick] (0,0,0)--(\a,0,0) node[midway,below]{$a$};
+\draw[geomcurve,thick] (\a,0,0)--(\a,\b,0) node[midway,right]{$b$};
+\draw[geomgreen,thick] (\a,\b,0)--(\a,\b,\c) node[midway,right]{$c$};
+\draw[densely dashed,black!70] (0,0,0)--(\a,\b,0) node[midway,above left]{$r_2$};
+\draw[geomvector] (0,0,0)--(\a,\b,\c) node[midway,above left]{$r_3$};
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.7]
+\coordinate (O) at (0,0);
+\coordinate (P1) at (1.3,0);
+\coordinate (P2) at (1.3,1.0);
+\coordinate (P3) at (0.7513,1.7134);
+\coordinate (P4) at (0.0186,2.0346);
+\fill[geomblue!10] (O)--(P1)--(P2)--cycle;
+\fill[geomgreen!10] (O)--(P2)--(P3)--cycle;
+\fill[geomred!10] (O)--(P3)--(P4)--cycle;
+\draw[geomcurve] (O)--(P1) node[midway,below]{\small $a$};
+\draw[geomcurve] (P1)--(P2) node[midway,right]{\small $b$};
+\draw[geomgreen] (P2)--(P3) node[midway,above right]{\small $c$};
+\draw[geomred] (P3)--(P4) node[midway,above right]{\small $d$};
+\draw[black!70] (O)--(P2) node[pos=0.55,above left,xshift=2pt]{\small $r_2$};
+\draw[black!70] (O)--(P3) node[pos=0.6,left]{\small $r_3$};
+\draw[geomvector] (O)--(P4) node[midway,left]{\small $r_4$};
+\end{tikzpicture}
+\end{minipage}
+\caption{Recursive orthogonality. Left: in a rectangular box the diagonal of a face has length $r_2$ with $r_2^2=a^2+b^2$, and the space diagonal has length $r_3$ with $r_3^2=r_2^2+c^2$. Right: the same recursion carried one step further in the plane, where each new leg is perpendicular to the preceding hypotenuse, so that $r_4^2=r_3^2+d^2=a^2+b^2+c^2+d^2$. Each step applies the plane theorem once, and the invariant accumulated along the sequence is the sum of squared orthogonal displacements.}
+\label{fig:cuboid}
+\end{figure}
+
+\section{The Law of Cosines as a Generalized Pythagorean Relation}
+%==============================================================
+
+The law of cosines extends the Pythagorean theorem beyond orthogonal sides. For a triangle with sides $a$, $b$, $c$, where $C$ is the angle opposite $c$,
+\[
+c^2=a^2+b^2-2ab\cos C.
+\]
+Cyclic permutation gives $a^2=b^2+c^2-2bc\cos A$ and $b^2=a^2+c^2-2ac\cos B$. When $C=\pi/2$ the cosine term vanishes and the Pythagorean relation is recovered. The correction term $-2ab\cos C$ expresses the effect of the relative orientation of the two sides.
+
+The law follows by placing two vectors in a Cartesian system, $\mathbf u=(a,0)$ and $\mathbf v=(b\cos C,b\sin C)$. The squared distance between their endpoints is
+\begin{align*}
+\norm{\mathbf u-\mathbf v}^2&=(a-b\cos C)^2+b^2\sin^2C\\
+&=a^2-2ab\cos C+b^2\cos^2C+b^2\sin^2C\\
+&=a^2+b^2-2ab\cos C,
+\end{align*}
+where the last step applies the Pythagorean identity. The law of cosines is therefore the Cartesian distance formula expressed through magnitudes and relative orientation, not an isolated trigonometric rule. It can be inverted to recover angular information from distances,
+\[
+\cos C=\frac{a^2+b^2-c^2}{2ab},\qquad C=\arccos\!\left(\frac{a^2+b^2-c^2}{2ab}\right),
+\]
+so that distance data contain orientation data whenever the relevant magnitudes are known. The companion law of sines,
+\[
+\frac{a}{\sin A}=\frac{b}{\sin B}=\frac{c}{\sin C}=2R,
+\]
+with $R$ the circumradius, relates the sides to the circumscribed circle and completes the elementary toolkit for triangle solution.
+
+%==============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.35]
+\def\a{3.4}\def\b{2.5}\def\C{50}
+\coordinate (O) at (0,0);
+\coordinate (U) at (\a,0);
+\coordinate (V) at ({\b*cos(\C)},{\b*sin(\C)});
+\coordinate (F) at ({\b*cos(\C)},0);
+\fill[geomblue!8] (O)--(U)--(V)--cycle;
+\draw[geomvector] (O)--(U) node[midway,below]{$a$};
+\draw[geomvector] (O)--(V) node[midway,above left]{$b$};
+\draw[geomcurve,very thick] (V)--(U) node[midway,above right]{$c$};
+\draw[geomprojection] (V)--(F);
+\draw[geomgreen,thick] (V)--(F) node[midway,right,black]{$b\sin C$};
+\draw[geomprojection] (F)--(U) node[midway,below,black]{$a-b\cos C$};
+\draw[black!60] ({\b*cos(\C)-0.12},0)--({\b*cos(\C)-0.12},0.12)--({\b*cos(\C)},0.12);
+\draw (0.6,0) arc (0:\C:0.6);
+\node at (0.85,0.28) {$C$};
+\fill (O) circle (0.03) (U) circle (0.03) (V) circle (0.03);
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,-0.5)--({\b*cos(\C)},-0.5) node[midway,below=5pt]{$b\cos C$};
+\end{tikzpicture}
+\caption{Derivation of the law of cosines from the Pythagorean theorem. The vector $\mathbf v$ is resolved into a component $b\cos C$ along $\mathbf u$ and a component $b\sin C$ perpendicular to it. The side $c$ is the hypotenuse of a right triangle with legs $a-b\cos C$ and $b\sin C$, which gives $c^2=a^2+b^2-2ab\cos C$. The correction to the Pythagorean sum is the term $-2ab\cos C$, which vanishes when the angle is a right angle.}
+\label{fig:lawcos}
+\end{figure}
+
+\section{Cartesian Distance and Coordinate Independence}
+%==============================================================
+
+In Cartesian coordinates the Euclidean distance between $\mathbf x=(x_1,\ldots,x_n)$ and $\mathbf y=(y_1,\ldots,y_n)$ is
+\[
+d_E(\mathbf x,\mathbf y)=\sqrt{\sum_{k=1}^{n}(x_k-y_k)^2}.
+\]
+In two dimensions the same points can be written in polar form, $\mathbf x=(r_1\cos\theta_1,r_1\sin\theta_1)$ and $\mathbf y=(r_2\cos\theta_2,r_2\sin\theta_2)$. Substitution gives
+\[
+d_E^2(\mathbf x,\mathbf y)=r_1^2+r_2^2-2r_1r_2\big(\cos\theta_1\cos\theta_2+\sin\theta_1\sin\theta_2\big),
+\]
+and the cosine difference identity $\cos(\theta_1-\theta_2)=\cos\theta_1\cos\theta_2+\sin\theta_1\sin\theta_2$ reduces this to
+\[
+d_E^2(\mathbf x,\mathbf y)=r_1^2+r_2^2-2r_1r_2\cos(\theta_1-\theta_2),
+\]
+which is the law of cosines. The two expressions are not competing definitions. They are coordinate-specific manifestations of one metric. The Cartesian form emphasizes differences along orthogonal axes, the polar form emphasizes magnitudes and relative angle, and the object that survives the change of coordinates is the Euclidean distance itself. The coordinates used to describe an object need not be an intrinsic property of the object.
+
+
+\tdplotsetmaincoords{68}{118}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[tdplot_main_coords,scale=1.5]
+\def\px{0.4}\def\py{0.3}\def\pz{0.2}
+\def\qx{3.4}\def\qy{2.3}\def\qz{1.8}
+\draw[geomaxis] (0,0,0)--(4.2,0,0) node[right]{$x$};
+\draw[geomaxis] (0,0,0)--(0,3.2,0) node[right]{$y$};
+\draw[geomaxis] (0,0,0)--(0,0,2.8) node[above]{$z$};
+\draw[geomcurve,thick] (\px,\py,\pz)--(\qx,\py,\pz) node[midway,below]{\small $\Delta x$};
+\draw[geomcurve,thick] (\qx,\py,\pz)--(\qx,\qy,\pz) node[midway,below right]{\small $\Delta y$};
+\draw[geomgreen,thick] (\qx,\qy,\pz)--(\qx,\qy,\qz) node[midway,right]{\small $\Delta z$};
+\draw[densely dashed,black!70] (\px,\py,\pz)--(\qx,\qy,\pz) node[midway,above left]{\small $\sqrt{\Delta x^2+\Delta y^2}$};
+\draw[geomvector] (\px,\py,\pz)--(\qx,\qy,\qz);
+\fill (\px,\py,\pz) circle (0.04) node[left]{$\mathbf x$};
+\fill (\qx,\qy,\qz) circle (0.04) node[above]{$\mathbf y$};
+\end{tikzpicture}
+\caption{Cartesian displacement in three dimensions. The red segment from $\mathbf x$ to $\mathbf y$ is the Euclidean distance. It is the hypotenuse of a right triangle whose legs are the diagonal of the base rectangle, of length $\sqrt{\Delta x^2+\Delta y^2}$, and the vertical displacement $\Delta z$. Two applications of the plane theorem give $d_E^2=\Delta x^2+\Delta y^2+\Delta z^2$, and rotating the axes changes the three components without changing their sum of squares.}
+\label{fig:cart3}
+\end{figure}
+
+This is made precise by the invariance of the metric under Euclidean isometries $\mathbf x\mapsto Q\mathbf x+\mathbf b$ with $Q^{\trans}Q=I$:
+\[
+d_E(Q\mathbf x+\mathbf b,Q\mathbf y+\mathbf b)=\norm{Q(\mathbf x-\mathbf y)}=\norm{\mathbf x-\mathbf y}=d_E(\mathbf x,\mathbf y).
+\]
+Translation and orthogonal transformation alter the representation and leave the distance structure unchanged.
+
+%==============================================================
+\section{The Inner Product as a Generative Structure}
+%==============================================================
+
+The inner product supplies the algebraic structure from which the preceding relationships are recovered. On real Euclidean space, $\ip{\mathbf x}{\mathbf y}=\sum_{k}x_ky_k$, with induced norm $\norm{\mathbf x}=\sqrt{\ip{\mathbf x}{\mathbf x}}$ and induced metric $d(\mathbf x,\mathbf y)=\norm{\mathbf x-\mathbf y}$. Bilinearity and symmetry give
+\[
+d^2(\mathbf x,\mathbf y)=\ip{\mathbf x-\mathbf y}{\mathbf x-\mathbf y}=\norm{\mathbf x}^2+\norm{\mathbf y}^2-2\ip{\mathbf x}{\mathbf y}.
+\]
+For nonzero vectors the angle between them is defined by
+\[
+\cos\theta=\frac{\ip{\mathbf x}{\mathbf y}}{\norm{\mathbf x}\norm{\mathbf y}},
+\]
+and substitution yields $d^2(\mathbf x,\mathbf y)=\norm{\mathbf x}^2+\norm{\mathbf y}^2-2\norm{\mathbf x}\norm{\mathbf y}\cos\theta$, the law of cosines in real inner-product spaces of arbitrary dimension. In vector form this is the identity $\norm{\mathbf u-\mathbf v}^2=\norm{\mathbf u}^2+\norm{\mathbf v}^2-2\,\mathbf u\cdot\mathbf v=a^2+b^2-2ab\cos C$.
+
+The polarization identity gives the converse,
+\[
+\ip{\mathbf x}{\mathbf y}=\tfrac12\big(\norm{\mathbf x}^2+\norm{\mathbf y}^2-\norm{\mathbf x-\mathbf y}^2\big),
+\]
+so within an inner-product space the norm and the inner product determine one another. The equivalence does not extend to arbitrary metrics or even arbitrary norms. The Jordan--von Neumann theorem states that a norm is induced by an inner product precisely when it satisfies the parallelogram identity \cite{jordanvonneumann},
+\[
+\norm{\mathbf x+\mathbf y}^2+\norm{\mathbf x-\mathbf y}^2=2\norm{\mathbf x}^2+2\norm{\mathbf y}^2.
+\]
+The ability to define a distance does not imply the existence of a Euclidean angular structure. The Pythagorean theorem, the Cartesian distance, the law of cosines, and the inner-product formulation are accordingly not independent results in a structural sense. They are expressions of one Euclidean metric structure under different choices of representation, and the underlying object is $d(\mathbf x,\mathbf y)=\sqrt{\ip{\mathbf x-\mathbf y}{\mathbf x-\mathbf y}}$.
+
+%==============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.3]
+\coordinate (O) at (0,0);
+\coordinate (Y) at (4,1);
+\coordinate (X) at (2.5,2.4);
+\coordinate (P) at (2.918,0.7294);
+\draw[geomvector,geomblue] (O)--(Y) node[right]{$\mathbf y$};
+\draw[geomvector] (O)--(X) node[above]{$\mathbf x$};
+\draw[geomprojection] (X)--(P);
+\draw[geomgreen,very thick] (O)--(P);
+\fill (P) circle (0.03);
+\node[geomgreen,below right] at (1.6,0.2) {\small $\dfrac{\langle\mathbf x,\mathbf y\rangle}{\norm{\mathbf y}^2}\,\mathbf y$};
+\draw (0.8,0) arc (0:{atan2(2.4,2.5)}:0.8);
+\node at (0.95,0.5) {$\theta$};
+\draw[black!60] ({2.918-0.1*0.9701},{0.7294-0.1*0.2425})--({2.918-0.1*0.9701-0.1*0.2425},{0.7294-0.1*0.2425+0.1*0.9701})--({2.918-0.1*0.2425},{0.7294+0.1*0.9701});
+\end{tikzpicture}
+\caption{The inner product as orthogonal projection. The component of $\mathbf x$ along $\mathbf y$ is $\langle\mathbf x,\mathbf y\rangle\mathbf y/\norm{\mathbf y}^2$ and has length $\norm{\mathbf x}\cos\theta$. The residual, drawn dashed, is orthogonal to $\mathbf y$, so $\norm{\mathbf x}^2=\norm{\mathbf x}^2\cos^2\theta+\norm{\mathbf x}^2\sin^2\theta$ is again the Pythagorean theorem, and the cosine in the law of cosines is the ratio of the projected length to the original length.}
+\label{fig:proj}
+\end{figure}
+
+\section{Cosine Similarity and the Suppression of Magnitude}
+%==============================================================
+
+Cosine similarity is defined by
+\[
+S_C(\mathbf x,\mathbf y)=\frac{\ip{\mathbf x}{\mathbf y}}{\norm{\mathbf x}\norm{\mathbf y}}
+\]
+and measures angular alignment independently of magnitude. For positive scalars $\alpha,\beta$, $S_C(\alpha\mathbf x,\beta\mathbf y)=S_C(\mathbf x,\mathbf y)$. The normalization deliberately discards radial information, so two vectors may have cosine similarity one while being arbitrarily far apart in Euclidean terms. For $\mathbf x=(1,0)$ and $\mathbf y=(1000,0)$ one has $S_C=1$ and $d_E=999$. Cosine similarity embodies a particular judgement about which distinctions are relevant: it treats positive scalar multiples as equivalent.
+
+With normalized vectors $\widehat{\mathbf x}=\mathbf x/\norm{\mathbf x}$,
+\[
+\norm{\widehat{\mathbf x}-\widehat{\mathbf y}}^2=2-2S_C(\mathbf x,\mathbf y),\qquad
+S_C(\mathbf x,\mathbf y)=1-\tfrac12\norm{\widehat{\mathbf x}-\widehat{\mathbf y}}^2,
+\]
+so cosine similarity is a transformation of squared Euclidean distance on the unit sphere. The frequently used cosine dissimilarity $1-S_C$ does not generally satisfy the triangle inequality. Two constructions that do satisfy it on normalized vectors are the chordal distance $d_{\mathrm{chord}}=\sqrt{2-2S_C}$ and the angular distance $d_{\mathrm{angle}}=\arccos S_C$. A transformation of a similarity measure does not automatically yield a metric.
+
+%==============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=3.4]
+\def\ta{18}\def\tb{72}
+\draw[black!40] (0,0) circle (1);
+\coordinate (X) at ({cos(\ta)},{sin(\ta)});
+\coordinate (Y) at ({cos(\tb)},{sin(\tb)});
+\draw[geomprojection] (0,0)--({1.8*cos(\ta)},{1.8*sin(\ta)}) node[right,black]{$\alpha\mathbf x$};
+\draw[geomprojection] (0,0)--({1.5*cos(\tb)},{1.5*sin(\tb)}) node[above,black]{$\beta\mathbf y$};
+\draw[geomvector,geomblue] (0,0)--(X) node[below right]{$\widehat{\mathbf x}$};
+\draw[geomvector] (0,0)--(Y) node[above left]{$\widehat{\mathbf y}$};
+\draw[geomgreen,thick] (X)--(Y);
+\node[geomgreen] at (0.64,0.30) {\small $\sqrt{2-2S_C}$};
+\draw[geomblue,very thick] (X) arc (\ta:\tb:1) ;
+\node[geomblue] at ({1.22*cos((\ta+\tb)/2)},{1.22*sin((\ta+\tb)/2)}) {$\arccos S_C$};
+\draw ({0.34*cos(\ta)},{0.34*sin(\ta)}) arc (\ta:\tb:0.34);
+\node at ({0.46*cos((\ta+\tb)/2)},{0.46*sin((\ta+\tb)/2)}) {$\theta$};
+\end{tikzpicture}
+\caption{Cosine similarity on the unit circle, the planar section of the unit sphere. Rescaling the vectors to $\alpha\mathbf x$ and $\beta\mathbf y$ does not move the normalized points $\widehat{\mathbf x}$ and $\widehat{\mathbf y}$, so magnitude information is discarded. The chordal distance $\sqrt{2-2S_C}$ is the straight segment between the normalized points and the angular distance $\arccos S_C$ is the arc between them, and both are metrics, unlike $1-S_C$.}
+\label{fig:cossim}
+\end{figure}
+
+\section{From Spatial Coordinates to Set-Theoretic Configurations}
+%==============================================================
+
+The passage from Euclidean geometry to set comparison is accomplished by an indicator representation. Let $U=\{u_1,\ldots,u_n\}$ be a finite universe and $A\subseteq U$. The indicator vector is $\ind_A=(\ind_A(u_1),\ldots,\ind_A(u_n))$, where $\ind_A(u)=1$ if $u\in A$ and $0$ otherwise. The power set is thereby identified with the vertices of the Boolean hypercube, $\mathcal P(U)\cong\{0,1\}^n$. Cardinality becomes the squared norm, $\abs{A}=\norm{\ind_A}^2$, intersection becomes the inner product, $\abs{A\cap B}=\ip{\ind_A}{\ind_B}$, and the symmetric difference becomes a squared Euclidean distance, $\abs{A\triangle B}=\norm{\ind_A-\ind_B}^2$. Because coordinate differences are restricted to $0$ and $\pm1$, their absolute values and squares coincide:
+\[
+\abs{A\triangle B}=\sum_{k=1}^{n}\abs{\ind_A(u_k)-\ind_B(u_k)}=\sum_{k=1}^{n}\big(\ind_A(u_k)-\ind_B(u_k)\big)^2.
+\]
+Hence the Hamming distance satisfies $d_H(A,B)=d_E^2(\ind_A,\ind_B)$. It is simultaneously the cardinality of the symmetric difference, the Manhattan distance between binary vectors, and the squared Euclidean distance between them.
+
+The equivalence is domain dependent. Squared Euclidean distance is not a metric on continuous vector spaces, but its restriction to the Boolean hypercube satisfies the triangle inequality because it coincides there with the Hamming distance.
+
+%==============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\newcommand{\vx}[3]{({3.0*#1+1.5*#3},{3.0*#2+1.0*#3})}
+\foreach \x/\y/\z in {0/0/0,1/0/0,0/1/0,1/1/0,0/0/1,1/0/1,0/1/1,1/1/1}{
+ \fill[black!70] \vx{\x}{\y}{\z} circle (0.06);
+}
+\foreach \x/\y/\z/\xx/\yy/\zz in {0/0/0/1/0/0,0/1/0/1/1/0,0/0/1/1/0/1,0/1/1/1/1/1,0/0/0/0/1/0,1/0/0/1/1/0,0/0/1/0/1/1,1/0/1/1/1/1,0/0/0/0/0/1,1/0/0/1/0/1,0/1/0/0/1/1,1/1/0/1/1/1}{
+ \draw[black!40] \vx{\x}{\y}{\z}--\vx{\xx}{\yy}{\zz};
+}
+\draw[geomred,very thick,-{Latex[length=2.2mm]}] \vx{0}{0}{0}--\vx{1}{0}{0};
+\draw[geomred,very thick,-{Latex[length=2.2mm]}] \vx{1}{0}{0}--\vx{1}{1}{0};
+\draw[geomred,very thick,-{Latex[length=2.2mm]}] \vx{1}{1}{0}--\vx{1}{1}{1};
+\draw[geomblue,very thick,densely dashed,-{Latex[length=2.2mm]}] \vx{0}{0}{0}--\vx{1}{1}{1};
+\node[below left] at \vx{0}{0}{0} {\small $000$};
+\node[below right] at \vx{1}{0}{0} {\small $100$};
+\node[below right] at \vx{1}{1}{0} {\small $110$};
+\node[above right] at \vx{1}{1}{1} {\small $111$};
+\node[left] at \vx{0}{1}{0} {\small $010$};
+\node[above left] at \vx{0}{1}{1} {\small $011$};
+\node[above left] at \vx{0}{0}{1} {\small $001$};
+\node[below right] at \vx{1}{0}{1} {\small $101$};
+\end{tikzpicture}
+\caption{The Boolean cube $\{0,1\}^3$ as the power set of a three-element universe. The red path along edges from $000$ to $111$ has length three, the Hamming distance and the number of disagreements, whereas the blue diagonal has Euclidean length $\sqrt3$. The squared diagonal equals the Hamming distance, $d_E^2=d_H$, which is the identity $\abs{A\triangle B}=\norm{\ind_A-\ind_B}^2$ restricted to binary coordinates.}
+\label{fig:cube}
+\end{figure}
+
+\section{The Jaccard Distance}
+%==============================================================
+
+The Jaccard similarity coefficient, introduced in the botanical classification work of Paul Jaccard \cite{jaccard}, measures the intersection of two sets relative to their union,
+\[
+J(A,B)=\frac{\abs{A\cap B}}{\abs{A\cup B}},\qquad d_J(A,B)=1-J(A,B).
+\]
+Since $A\cup B=(A\cap B)\sqcup(A\triangle B)$,
+\[
+d_J(A,B)=\frac{\abs{A\triangle B}}{\abs{A\cup B}},
+\]
+so the Jaccard distance normalizes the absolute number of disagreements by the total number of elements participating in either configuration. For $A=B=\varnothing$ the distance is conventionally zero.
+
+The difference from Hamming distance is illustrated by two pairs. For $A=\{1,2,3\}$ and $B=\{1,2,4\}$, $\abs{A\triangle B}=2$ and $\abs{A\cup B}=4$, so $d_J(A,B)=\tfrac12$. For two sets $C$ and $D$ of one thousand elements each that differ by the replacement of a single element, the symmetric difference again has two elements but the union has $1001$, so $d_J(C,D)=2/1001$. The two pairs have identical Hamming distances and very different Jaccard distances. The difference is not an artifact of coordinate selection. It arises because the Jaccard metric introduces an additional contextual quantity into the comparison, and absolute disagreement and proportional disagreement are distinct mathematical objects.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.3]
+\def\r{1.3}
+\coordinate (CA) at (-0.8,0);
+\coordinate (CB) at (0.8,0);
+\fill[geomred!22] (CA) circle (\r);
+\fill[geomred!22] (CB) circle (\r);
+\begin{scope}
+ \clip (CA) circle (\r);
+ \fill[geomblue!35] (CB) circle (\r);
+\end{scope}
+\draw[geomblue,thick] (CA) circle (\r);
+\draw[geomblue,thick] (CB) circle (\r);
+\node at (-1.55,1.2) {$A$};
+\node at (1.55,1.2) {$B$};
+\node at (0,0) {\small $A\cap B$};
+\node at (-1.5,0) {\small $A\setminus B$};
+\node at (1.5,0) {\small $B\setminus A$};
+\draw[decorate,decoration={brace,amplitude=5pt}] (-2.1,-1.5)--(2.1,-1.5) node[midway,below=6pt]{$A\cup B$};
+\end{tikzpicture}
+\caption{The two quantities entering the Jaccard distance. The union $A\cup B$ decomposes into the intersection (blue) and the symmetric difference $A\triangle B$ (red, the two outer regions). The Hamming distance counts the red region alone, whereas the Jaccard distance $\abs{A\triangle B}/\abs{A\cup B}$ divides that count by the size of the whole union, and so compares disagreement with the total extent of the configurations.}
+\label{fig:venn}
+\end{figure}
+
+\subsection{The Jaccard coefficient as an inner-product expression}
+
+With $\mathbf a=\ind_A$ and $\mathbf b=\ind_B$, inclusion and exclusion give $\abs{A\cup B}=\norm{\mathbf a}^2+\norm{\mathbf b}^2-\ip{\mathbf a}{\mathbf b}$, and therefore
+\[
+J(A,B)=\frac{\ip{\mathbf a}{\mathbf b}}{\norm{\mathbf a}^2+\norm{\mathbf b}^2-\ip{\mathbf a}{\mathbf b}},
+\]
+the binary-vector instance of the coefficient commonly called the Tanimoto similarity \cite{tanimoto}. It should not be confused with the Rogers--Tanimoto coefficient \cite{rogerstanimoto}, which is defined from the four cells of a binary contingency table as $(n_{11}+n_{00})/(n_{11}+n_{00}+2(n_{10}+n_{01}))$ and, unlike the Jaccard similarity, rewards shared absences. Introducing the angle $\theta$ between the nonzero indicator vectors,
+\[
+J(A,B)=\frac{\norm{\mathbf a}\norm{\mathbf b}\cos\theta}{\norm{\mathbf a}^2+\norm{\mathbf b}^2-\norm{\mathbf a}\norm{\mathbf b}\cos\theta}.
+\]
+The cosine term of the law of cosines thus participates in the computation of set overlap. Jaccard similarity nevertheless depends on more than angular alignment. With $r=\norm{\mathbf a}/\norm{\mathbf b}$ and $s=\cos\theta$,
+\[
+J=\frac{s}{r+r^{-1}-s}.
+\]
+The coefficient is determined by two quantities, angular similarity and the ratio of magnitudes. Since $r+r^{-1}\ge2$, one obtains $J\le s/(2-s)$ for nonnegative indicator vectors, with equality when the vectors have equal magnitude, or trivially when $s=0$ and the sets are disjoint. For sets of equal cardinality,
+\[
+J=\frac{\cos\theta}{2-\cos\theta},\qquad \cos\theta=\frac{2J}{1+J},
+\]
+so Jaccard and cosine similarity determine one another by a monotonic fractional transformation. For sets of unequal cardinality, cosine similarity alone does not recover the Jaccard similarity.
+
+The dependence on the magnitude ratio has a symmetric form. Since $r$ and $r^{-1}$ enter only through $r+r^{-1}$, the logarithmic ratio $u=\log r$ gives $r+r^{-1}=2\cosh u$ and
+\[
+J(u,s)=\frac{s}{2\cosh u-s},\qquad J(-u,s)=J(u,s).
+\]
+The hyperbolic cosine appears here from the reciprocal symmetry of the ratio and not from Lorentzian geometry, but the algebraic correspondence with the hyperbolic functions treated below is worth recording.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ view={125}{26}, width=0.82\textwidth, height=0.5\textwidth,
+ xlabel={$u=\log r$}, ylabel={$s=\cos\theta$}, zlabel={$J$},
+ xmin=-3,xmax=3,ymin=0,ymax=1,zmin=0,zmax=1,
+ colormap={geom}{color=(geomblue!6) color=(geomblue)},
+ tick label style={font=\small}, grid=major, grid style={black!12},
+ z buffer=sort]
+\addplot3[surf,domain=-3:3,y domain=0:1,samples=31,samples y=15,faceted color=geomblue!70!black,line width=0.15pt]
+ {y/(2*cosh(x)-y)};
+\end{axis}
+\end{tikzpicture}
+\caption{The Jaccard coefficient $J=s/(2\cosh u-s)$ over the logarithmic magnitude ratio $u=\log r$ and the angular similarity $s=\cos\theta$. The surface is symmetric under $u\mapsto-u$, which is the reciprocal symmetry $r\mapsto r^{-1}$, and for each fixed $s$ it is maximal at $u=0$, where the vectors have equal magnitude. Angular similarity alone therefore does not determine $J$, and the decay along the $u$ direction is the contribution of unequal cardinalities.}
+\label{fig:jsurf}
+\end{figure}
+
+\subsection{A unified formula for relational distance}
+
+Define $D=\norm{\mathbf a-\mathbf b}^2$ and $M=\norm{\mathbf a}^2+\norm{\mathbf b}^2$. The polarization identity gives $\ip{\mathbf a}{\mathbf b}=(M-D)/2$, and substitution into the coefficient gives
+\[
+J=\frac{(M-D)/2}{M-(M-D)/2}=\frac{M-D}{M+D},\qquad d_J=\frac{2D}{M+D}.
+\]
+Restoring the original quantities,
+\[
+d_J(A,B)=\frac{2\norm{\mathbf a-\mathbf b}^2}{\norm{\mathbf a}^2+\norm{\mathbf b}^2+\norm{\mathbf a-\mathbf b}^2}.
+\]
+This is a direct algebraic bridge between Euclidean separation and set-theoretic dissimilarity, with the set notation eliminated entirely under the assumption of a nonempty union. For fixed $M$ the transformation is strictly increasing in $D$, and for fixed nonzero $D$ it is decreasing in $M$:
+\[
+\frac{\partial d_J}{\partial D}=\frac{2M}{(M+D)^2},\qquad
+\frac{\partial d_J}{\partial M}=-\frac{2D}{(M+D)^2}.
+\]
+These derivatives formalize the intuition that proportional disagreement increases with absolute disagreement and decreases with the total extent of the configurations compared. The formula isolates the exact operation by which the Jaccard metric departs from absolute Euclidean comparison, namely a configuration-dependent normalization.
+
+%==============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=0.75\textwidth, height=0.42\textwidth,
+ xlabel={$D=\norm{\mathbf a-\mathbf b}^2$}, ylabel={$d_J$},
+ xmin=0,xmax=8,ymin=0,ymax=1.05,
+ legend pos=south east, legend style={font=\small,draw=none,fill=none},
+ grid=major, grid style={black!12}, tick label style={font=\small}]
+\addplot[geomblue,thick,domain=0:2,samples=30] {2*x/(2+x)};
+\addplot[geomgreen,thick,domain=0:4,samples=30] {2*x/(4+x)};
+\addplot[geomred,thick,domain=0:8,samples=30] {2*x/(8+x)};
+\legend{$M=2$,$M=4$,$M=8$}
+\end{axis}
+\end{tikzpicture}
+\caption{The Jaccard distance $d_J=2D/(M+D)$ as a function of the squared Euclidean separation $D$ for three values of the total extent $M=\norm{\mathbf a}^2+\norm{\mathbf b}^2$. Each curve ends at $D=M$, the largest separation attainable for nonnegative vectors. For fixed $M$ the distance increases with $D$, and at a given $D$ it is smaller when $M$ is larger. The distance depends on $D$ and $M$ only through the ratio $D/M$, so the normalization removes absolute scale.}
+\label{fig:djcurves}
+\end{figure}
+
+\section{The Metric Property and the MinHash Representation}
+%==============================================================
+
+The Jaccard distance satisfies the four conventional metric axioms: $d_J\ge0$, $d_J(A,B)=0$ if and only if $A=B$, symmetry, and the triangle inequality $d_J(A,C)\le d_J(A,B)+d_J(B,C)$. The first three follow immediately from the symmetric-difference form. The triangle inequality is less obvious because the denominator changes with the pair of sets compared; alternative proofs are given by Kosub \cite{kosub}.
+
+An elegant argument uses a probabilistic interpretation. Let $\pi$ be a uniformly random permutation of the finite universe $U$, let $h_\pi(A)$ denote the first element of a nonempty set $A$ under $\pi$, and assign a distinguished sentinel value to the empty set. For two nonempty sets the first element of the union is uniformly distributed over its members, and the two minima coincide precisely when that element lies in the intersection, so
+\[
+\Pr[h_\pi(A)=h_\pi(B)]=\frac{\abs{A\cap B}}{\abs{A\cup B}},\qquad
+d_J(A,B)=\Pr[h_\pi(A)\neq h_\pi(B)].
+\]
+For any fixed permutation,
+\[
+\mathbf 1[h_\pi(A)\neq h_\pi(C)]\le\mathbf 1[h_\pi(A)\neq h_\pi(B)]+\mathbf 1[h_\pi(B)\neq h_\pi(C)],
+\]
+and taking expectations yields the triangle inequality. The probabilistic representation establishes the metric property through a pointwise inequality, and it supplies the basis of MinHash, an algorithmic technique for estimating Jaccard similarity without comparing every element of two large sets \cite{broder}. This is a genuinely productive change of representation: it does not reproduce an existing formula in a different visual form, it proves a nontrivial property and makes an efficient computational procedure available.
+
+%==============================================================
+\section{The Limits of Euclidean Representation}
+%==============================================================
+
+Although the Jaccard distance can be written in Euclidean quantities, it is not the ordinary Euclidean distance between indicator vectors, and it is not isometrically embeddable in any Euclidean space. Consider $A=\{1\}$, $B=\{2\}$, $C=\{1,2\}$, and $D=\{1,2,3\}$. Then
+\[
+d_J(A,B)=1,\quad d_J(A,C)=d_J(B,C)=\tfrac12,\quad d_J(A,D)=d_J(B,D)=\tfrac23,\quad d_J(C,D)=\tfrac13.
+\]
+The triangle inequality is saturated, $d_J(A,B)=d_J(A,C)+d_J(C,B)$, so in any Euclidean realization the point representing $C$ must be the midpoint of the points representing $A$ and $B$. The midpoint identity then requires
+\[
+\norm{D-C}^2=\frac{\norm{D-A}^2+\norm{D-B}^2}{2}-\frac{\norm{A-B}^2}{4}=\frac49-\frac14=\frac{7}{36},
+\]
+whereas the Jaccard metric prescribes $d_J^2(C,D)=\tfrac19=\tfrac{4}{36}$. The two requirements are incompatible, and no embedding in a Euclidean or, since the midpoint argument holds in any real Hilbert space, a Hilbert space preserves all six pairwise distances among these four sets. An algebraic relationship to Euclidean distance does not imply equivalence of metric structure.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=5.2]
+\coordinate (A) at (0,0);
+\coordinate (B) at (1,0);
+\coordinate (C) at (0.5,0);
+\coordinate (D) at (0.5,0.4410);
+\coordinate (Dp) at (0.5,0.3333);
+\draw[black!60,thick] (A)--(B);
+\draw[geomblue,thick] (A)--(D) node[midway,above left]{\small $\tfrac23$};
+\draw[geomblue,thick] (B)--(D) node[midway,above right]{\small $\tfrac23$};
+\draw[geomred,thick] (C)--(D) node[pos=0.75,left=1pt]{\small $\tfrac{\sqrt7}{6}$};
+\draw[geomgreen,densely dotted,thick] (C) circle (0.3333);
+\draw[geomgreen,thick] (C)--(Dp);
+\draw[geomprojection] (A)--(Dp)--(B);
+\fill[black] (A) circle (0.008) node[below left]{$A$};
+\fill[black] (B) circle (0.008) node[below right]{$B$};
+\fill[black] (C) circle (0.008) node[below]{$C$};
+\fill[geomred] (D) circle (0.009) node[above]{$D$};
+\fill[geomgreen] (Dp) circle (0.009) node[right=3pt,yshift=-3pt]{$D'$};
+\node[geomgreen] at (0.93,0.27) {\small radius $\tfrac13$};
+\node[black!70] at (0.5,-0.45) {\small $d_J(A,B)=1$,\; $d_J(A,C)=d_J(B,C)=\tfrac12$};
+\end{tikzpicture}
+\caption{Failure of a Euclidean realization of the Jaccard distances among $A=\{1\}$, $B=\{2\}$, $C=\{1,2\}$, $D=\{1,2,3\}$. Saturation of the triangle inequality forces $C$ to the midpoint of $AB$. Placing $D$ at distance $\tfrac23$ from both $A$ and $B$ puts it at height $\sqrt7/6\approx0.441$ above $C$, so $\norm{D-C}^2=7/36$. The Jaccard metric requires $d_J(C,D)=\tfrac13$, which would place $D$ on the dotted circle at $D'$, but $D'$ lies at distance $\sqrt{13}/6\approx0.601$ from $A$ and $B$ and not $\tfrac23$. The two requirements are incompatible.}
+\label{fig:nonemb}
+\end{figure}
+
+The square root of the Jaccard distance does, however, admit a Hilbert-space representation. Represent each MinHash outcome as a one-hot vector and concatenate these across all permutations, scaling by the reciprocal square root of twice the number of permutations. The resulting feature map $\Phi$ satisfies
+\[
+\norm{\Phi(A)-\Phi(B)}^2=d_J(A,B),\qquad \norm{\Phi(A)-\Phi(B)}=\sqrt{d_J(A,B)},
+\]
+since two distinct one-hot vectors are at squared distance two. The distinction between a metric and its square root is therefore structurally consequential: the Jaccard distance is a squared Hilbertian distance and is not, in its original form, a Hilbertian distance. The general theory of such embeddings originates with Schoenberg \cite{schoenberg}.
+
+%==============================================================
+\section{A Taxonomy of Distance and Similarity}
+%==============================================================
+
+The constructions of the preceding sections are summarized in Table~\ref{tab:taxonomy} by the distinctions each preserves or suppresses.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Measure & Formula & Principal comparison\\
+\midrule
+Euclidean distance & $\sqrt{\sum_k (x_k-y_k)^2}$ & Absolute displacement\\
+Manhattan distance & $\sum_k \abs{x_k-y_k}$ & Coordinatewise displacement\\
+Hamming distance & $\abs{A\triangle B}$ & Number of disagreements\\
+Cosine similarity & $\ip{\mathbf x}{\mathbf y}/(\norm{\mathbf x}\norm{\mathbf y})$ & Angular alignment\\
+Angular distance & $\arccos S_C$ & Angular separation\\
+Jaccard similarity & $\abs{A\cap B}/\abs{A\cup B}$ & Relative overlap\\
+Jaccard distance & $\abs{A\triangle B}/\abs{A\cup B}$ & Relative disagreement\\
+S{\o}rensen--Dice similarity & $2\abs{A\cap B}/(\abs{A}+\abs{B})$ & Overlap relative to combined cardinality\\
+\bottomrule
+\end{tabular}
+\caption{Measures of distance and similarity and the quantity each compares.}
+\label{tab:taxonomy}
+\end{table}
+
+The S{\o}rensen--Dice coefficient \cite{dice,sorensen} illustrates the effect of normalization. It is related to the Jaccard coefficient by
+\[
+S_D=\frac{2J}{1+J},\qquad J=\frac{S_D}{2-S_D},
+\]
+and for sets of equal cardinality it coincides with cosine similarity, $S_D=S_C$. Jaccard and Dice similarities induce the same ordering of pairs, yet their dissimilarities differ in metric properties. In particular $1-S_D$ does not generally satisfy the triangle inequality. For $A=\{1\}$, $B=\{2\}$, $C=\{1,2\}$, the Dice dissimilarity gives $d_D(A,B)=1$ and $d_D(A,C)=d_D(C,B)=\tfrac13$, so that $1>\tfrac13+\tfrac13$. A monotonic transformation can thus preserve comparative rankings while destroying metric structure, which is again the inadequacy of treating a correspondence of representations as an equivalence of structures.
+
+%==============================================================
+\section{Normalization as an Epistemic Commitment}
+%==============================================================
+
+The choice of a distance measure is often treated as a technical preliminary to analysis. The preceding relationships show that the choice embodies a substantive commitment about which distinctions matter. Euclidean distance treats absolute displacement as relevant. Cosine similarity treats magnitude as dispensable. Hamming distance treats every coordinate disagreement as an additive contribution. Jaccard distance treats disagreement as significant relative to the total extent of the participating configurations. The measures answer different questions.
+
+Consider two documents represented as sets of distinct words. Their Hamming distance counts the words occurring in one document but not the other, and their Jaccard distance measures the proportion of vocabulary not shared. A cosine comparison of word-frequency vectors measures angular alignment between the lexical distributions, whereas Euclidean distance measures absolute separation in the chosen feature space. A document duplicated one hundred times has a frequency vector one hundred times larger than the original. Its cosine similarity to the original remains one, its Euclidean distance increases substantially, and its Jaccard similarity remains one if only vocabulary membership is recorded. None of these results is erroneous. Each reflects a different specification of relevance. Whether shared absences count as evidence of similarity, which separates the Jaccard from the Rogers--Tanimoto coefficient, is itself such a specification. The representation determines what the comparison is capable of distinguishing.
+
+The principle is consequential in machine learning, information retrieval, ecological classification, and institutional measurement \cite{manning,tversky}. A system that selects a metric determines which forms of variation are preserved, suppressed, amplified, or rendered invisible. The metric is not a neutral instrument applied after the objects of comparison have been fixed. It participates in the operational definition of similarity.
+
+%==============================================================
+\section{Projection, Observational Equivalence, and Continuation}
+%==============================================================
+
+The relationship between sine and cosine also provides a simple model of observational incompleteness. Consider the rotational state $s(t)=(\cos t,\sin t)$ and an observer with access only to the second coordinate, $o(t)=\sin t$. Since $\sin t=\sin(\pi-t)$, distinct rotational states produce identical observations. Define observational equivalence relative to a projection $\pi$ by $x\sim_\pi y$ if and only if $\pi(x)=\pi(y)$. The sine projection induces equivalence classes containing distinct points of the unit circle, and adjoining the cosine coordinate refines these classes and permits reconstruction of the instantaneous circular state. Even the complete pair $(\cos t,\sin t)$ does not determine the unwrapped parameter $t$, because $s(t)=s(t+2k\pi)$ for every integer $k$, and the helical representation $\gamma(t)=(t,\cos t,\sin t)$ retains the information needed to separate revolutions. There are accordingly three informational levels,
+\[
+t\ \longmapsto\ (\cos t,\sin t)\ \longmapsto\ \sin t,
+\]
+each of which discards distinctions the preceding one retains.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=2.8]
+\def\t{40}
+\draw[geomaxis] (-1.3,0)--(1.4,0) node[right]{$\cos$};
+\draw[geomaxis] (0,-1.2)--(0,1.3) node[above]{$\sin$};
+\draw[black!40] (0,0) circle (1);
+\coordinate (P) at ({cos(\t)},{sin(\t)});
+\coordinate (Q) at ({cos(180-\t)},{sin(180-\t)});
+\draw[geomred,thick] (0,{sin(\t)})--(P) ;
+\draw[geomred,thick] (0,{sin(\t)})--(Q);
+\draw[geomvector,geomblue] (0,0)--(P) node[above right]{$s(t)$};
+\draw[geomvector,geomgreen] (0,0)--(Q) node[above left]{$s(\pi-t)$};
+\draw[geomprojection] (P)--({cos(\t)},0);
+\draw[geomprojection] (Q)--({cos(180-\t)},0);
+\fill[geomred] (0,{sin(\t)}) circle (0.025) node[above=3pt]{$o=\sin t$};
+\fill (P) circle (0.02) (Q) circle (0.02);
+\end{tikzpicture}
+\caption{Observational equivalence under projection. An observer who records only the vertical coordinate receives the same value $\sin t=\sin(\pi-t)$ from the two distinct states $s(t)$ and $s(\pi-t)$, which differ in their horizontal coordinate. The projection partitions the circle into classes of two points, and adjoining the horizontal coordinate refines each class to a single state. Neither coordinate alone records the winding, which requires the helical lift of Figure~\ref{fig:helix}.}
+\label{fig:obs}
+\end{figure}
+
+This is the principle behind quadrature signal processing, analytic signals, complex-valued Fourier analysis, and in-phase and quadrature (I/Q) demodulation. An observer restricted to one component sees an apparently reciprocating process, whereas an observer with both quadrature components can reconstruct the rotation.
+
+The point bears on continuation, meaning the persistence of a generating process through changes in what an observer can see of it. A projected trajectory may appear to reverse direction while the underlying process continues uniformly. The derivative $\frac{d}{dt}\sin t=\cos t$ changes sign periodically, yet the circular trajectory maintains constant speed,
+\[
+\norm{\frac{ds}{dt}}=\sqrt{\sin^2t+\cos^2t}=1.
+\]
+The reversal belongs to the selected coordinate and not to the generating rotation. The oscillation is not an illusion, but it is an incomplete representation of the process that generates it: what appears as a reversal in one coordinate can be the uninterrupted continuation of motion in a richer state space.
+
+An analogous loss occurs when complex objects are reduced to scalar similarity measures. Two pairs of sets can have identical Jaccard distances while differing entirely in intersection, cardinality, and internal composition. The scalar preserves a particular relational quantity and discards the structural detail from which that quantity was obtained.
+
+%==============================================================
+\section{From the Pythagorean Theorem to Lorentzian Geometry}
+%==============================================================
+
+The relativistic treatment of time introduces a modification of the quadratic structure itself. Consider a light clock consisting of two mirrors separated by a perpendicular distance $L$, and take one tick to be a complete round trip of a light pulse. The emission and the return occur at the same mirror, so their temporal separation in the rest frame of the clock is unambiguously its proper time, $\Delta\tau=2L/c$. (A one-way crossing would connect events at different places, and its separation along the light path is null.) For an observer relative to whom the clock moves horizontally at speed $v$, the pulse follows a path consisting of two diagonal legs. During the coordinate interval $\Delta t$ the horizontal displacement is $v\Delta t$ and the total path length is $c\Delta t$, so each leg satisfies the Pythagorean relation
+\[
+\left(\frac{c\Delta t}{2}\right)^2=L^2+\left(\frac{v\Delta t}{2}\right)^2,
+\]
+that is, $c^2\Delta t^2=c^2\Delta\tau^2+v^2\Delta t^2$ after substituting $L=c\Delta\tau/2$. Reducing,
+\[
+(c^2-v^2)\Delta t^2=c^2\Delta\tau^2,\qquad
+\Delta\tau=\Delta t\sqrt{1-\frac{v^2}{c^2}},\qquad
+\Delta t=\gamma\Delta\tau,
+\]
+where $\gamma=(1-v^2/c^2)^{-1/2}$ is the Lorentz factor. The same factor governs longitudinal length contraction, $L=L_0/\gamma$. The Pythagorean theorem alone does not establish special relativity \cite{einstein}. The invariance of the speed of light is an indispensable physical assumption, and longitudinal contraction additionally requires the relativistic treatment of simultaneity. The algebraic emergence of the Lorentz factor from orthogonal geometry is nonetheless economical.
+
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.28\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.0]
+\draw[very thick] (-0.7,0)--(0.7,0);
+\draw[very thick] (-0.7,2)--(0.7,2);
+\draw[geomvector] (-0.12,0.05)--(-0.12,1.95);
+\draw[geomvector,geomblue] (0.12,1.95)--(0.12,0.05);
+\node[right] at (0.7,1) {\small $L$};
+\node at (0,-0.35) {\small rest frame};
+\node at (0,-0.85) {\small $\Delta\tau=2L/c$};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.68\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.2]
+\draw[very thick] (-0.3,0)--(0.3,0);
+\draw[very thick] (1.2,2)--(1.8,2);
+\draw[very thick] (2.7,0)--(3.3,0);
+\fill[geomblue!10] (0,0)--(1.5,0)--(1.5,2)--cycle;
+\draw[geomvector] (0,0)--(1.5,2) node[midway,above left]{\small $c\Delta t/2$};
+\draw[geomvector] (1.5,2)--(3,0) node[midway,above right]{\small $c\Delta t/2$};
+\draw[geomprojection] (1.5,2)--(1.5,0) node[midway,right,black]{\small $L$};
+\draw[geomcurve,thick] (0,0)--(1.5,0) node[midway,below]{\small $v\Delta t/2$};
+\draw[geomcurve,thick] (1.5,0)--(3,0) node[midway,below]{\small $v\Delta t/2$};
+\draw[black!60] (1.38,0)--(1.38,0.12)--(1.5,0.12);
+\node at (1.5,-0.7) {\small observer frame: $(c\Delta t/2)^2=L^2+(v\Delta t/2)^2$};
+\end{tikzpicture}
+\end{minipage}
+\caption{The light clock in two frames. In the rest frame of the clock (left) a pulse travels perpendicular to the mirrors and returns to the same mirror after $\Delta\tau=2L/c$, so the two events are the endpoints of the proper time. In the observer's frame (right) the clock translates while the pulse travels, and each leg is the hypotenuse of a right triangle with legs $L$ and $v\Delta t/2$. The speed of light is the same in both frames, so the longer path requires the longer interval, which gives $\Delta t=\gamma\Delta\tau$.}
+\label{fig:clock}
+\end{figure}
+
+Rearranging the time-dilation equation gives $c^2\Delta\tau^2=c^2\Delta t^2-\Delta x^2$, and extension to three spatial dimensions gives the Minkowski interval \cite{minkowski,minkowskispace},
+\[
+c^2\Delta\tau^2=c^2\Delta t^2-\Delta x^2-\Delta y^2-\Delta z^2,
+\]
+to be compared with the four-dimensional Euclidean expression $e^2=a^2+b^2+c^2+d^2$. The passage from Euclidean to Lorentzian geometry is a change in the signature of the quadratic form. The Euclidean metric tensor is $g_E=\mathrm{diag}(1,1,1,1)$ and, under the mostly-minus convention, the Minkowski tensor is $g_M=\mathrm{diag}(1,-1,-1,-1)$. Both define quadratic forms $Q(\mathbf x)=\mathbf x^{\trans}g\mathbf x$, but their invariant structures differ fundamentally. The Euclidean form is positive definite. The Minkowski form is indefinite and admits nonzero vectors with $Q_M(\mathbf x)=0$. These null vectors determine the light cone and hence the causal structure of spacetime. For two timelike-separated events connected by inertial motion, $\Delta\tau$ in the interval is the elapsed proper time. For accelerated motion the elapsed proper time is obtained by integration along the worldline,
+\[
+\tau=\int_{t_0}^{t_1}\sqrt{1-\frac{\norm{\mathbf v(t)}^2}{c^2}}\,dt.
+\]
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ view={115}{18}, width=0.8\textwidth, height=0.62\textwidth,
+ xlabel={$x$}, ylabel={$y$}, zlabel={$ct$},
+ xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=2.2,zmin=-2.2,zmax=2.2,
+ ticks=none, axis lines=center, z buffer=sort, clip=false]
+\addplot3[surf,domain=0:360,y domain=0:2,samples=36,samples y=2,opacity=0.35,color=geomred!70,draw=none]
+ ({y*cos(x)},{y*sin(x)},{y});
+\addplot3[surf,domain=0:360,y domain=0:2,samples=36,samples y=2,opacity=0.35,color=geomred!70,draw=none]
+ ({y*cos(x)},{y*sin(x)},{-y});
+\addplot3[surf,domain=0:360,y domain=0:1.6,samples=36,samples y=8,opacity=0.55,colormap={a}{color=(geomblue!15) color=(geomblue!60)},draw=none,shader=flat]
+ ({y*cos(x)},{y*sin(x)},{sqrt(1+y*y)});
+\addplot3[surf,domain=0:360,y domain=0:1.6,samples=36,samples y=8,opacity=0.55,colormap={a}{color=(geomblue!15) color=(geomblue!60)},draw=none,shader=flat]
+ ({y*cos(x)},{y*sin(x)},{-sqrt(1+y*y)});
+\addplot3[surf,domain=0:360,y domain=-1.2:1.2,samples=36,samples y=10,opacity=0.45,colormap={b}{color=(geomgreen!15) color=(geomgreen!60)},draw=none,shader=flat]
+ ({cosh(y)*cos(x)},{cosh(y)*sin(x)},{sinh(y)});
+\end{axis}
+\end{tikzpicture}
+\caption{The Minkowski light cone in two spatial dimensions plus time. The red double cone is the null set $c^2t^2=x^2+y^2$ on which the quadratic form vanishes. The blue two-sheeted hyperboloids are level sets $c^2t^2-x^2-y^2=1$ of timelike intervals, and the green one-sheeted hyperboloid is the level set $c^2t^2-x^2-y^2=-1$ of spacelike intervals. Unlike the spheres that are the level sets of a positive-definite form, these surfaces are unbounded and separated by a set of nonzero vectors of zero length.}
+\label{fig:cone}
+\end{figure}
+
+The same change of signature converts circular trigonometry into hyperbolic trigonometry. Euclidean rotations preserve $\cos^2\theta+\sin^2\theta=1$, whereas Lorentz boosts preserve
+\[
+\cosh^2\eta-\sinh^2\eta=1,
+\]
+where the rapidity $\eta$ is defined by $\tanh\eta=v/c$, so that $\cosh\eta=\gamma$ and $\sinh\eta=\gamma v/c$. A rotation and a one-dimensional boost are represented by
+\[
+R(\theta)=\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix},\qquad
+\Lambda(\eta)=\begin{pmatrix}\cosh\eta&-\sinh\eta\\ -\sinh\eta&\cosh\eta\end{pmatrix},
+\]
+generated by $K$ and by $H=\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$ respectively, so that
+\[
+e^{\theta K}=I\cos\theta+K\sin\theta,\qquad e^{\eta H}=I\cosh\eta+H\sinh\eta,
+\]
+the difference between the circular and hyperbolic cases being the sign of the square of the generator, $K^2=-I$ and $H^2=I$. The respective invariance conditions are $R^{\trans}IR=I$ and $\Lambda^{\trans}g_M\Lambda=g_M$ (with $g_M$ restricted to one time and one space dimension). Both families compose additively, $R(\theta_1)R(\theta_2)=R(\theta_1+\theta_2)$ and $\Lambda(\eta_1)\Lambda(\eta_2)=\Lambda(\eta_1+\eta_2)$. The hyperbolic tangent addition identity
+\[
+\tanh(\eta_1+\eta_2)=\frac{\tanh\eta_1+\tanh\eta_2}{1+\tanh\eta_1\tanh\eta_2}
+\]
+yields the relativistic velocity-addition law,
+\[
+v_{12}=\frac{v_1+v_2}{1+v_1v_2/c^2}.
+\]
+Relativistic velocity composition is thus a generalization of the elementary trigonometric addition identities.
+
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.5]
+\def\th{42}
+\draw[geomaxis] (-1.3,0)--(1.4,0) node[right]{$x$};
+\draw[geomaxis] (0,-1.3)--(0,1.4) node[above]{$y$};
+\draw[geomblue,thick] (0,0) circle (1);
+\fill[geomblue!15] (0,0)--(1,0) arc (0:\th:1)--cycle;
+\draw[geomvector] (0,0)--({cos(\th)},{sin(\th)});
+\fill ({cos(\th)},{sin(\th)}) circle (0.025);
+\node at (0.52,0.2) {\small $\tfrac{\theta}{2}$};
+\node[below] at (0,-1.35) {\small $x^2+y^2=1$};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.5]
+\def\et{0.85}
+\draw[geomaxis] (-1.3,0)--(2.3,0) node[right]{$x$};
+\draw[geomaxis] (0,-1.3)--(0,1.4) node[above]{$y$};
+\draw[black!45,densely dashed] (-1.2,-1.2)--(1.4,1.4);
+\draw[black!45,densely dashed] (-1.2,1.2)--(1.4,-1.2);
+\draw[geomblue,thick,domain=-1.15:1.15,samples=40,variable=\t] plot ({cosh(\t)},{sinh(\t)});
+\fill[geomblue!15] (0,0)--(1,0)--plot[domain=0:\et,samples=20,variable=\t]({cosh(\t)},{sinh(\t)})--cycle;
+\draw[geomvector] (0,0)--({cosh(\et)},{sinh(\et)});
+\fill ({cosh(\et)},{sinh(\et)}) circle (0.025);
+\node at (0.72,0.2) {\small $\tfrac{\eta}{2}$};
+\node[below] at (0.7,-1.35) {\small $x^2-y^2=1$};
+\end{tikzpicture}
+\end{minipage}
+\caption{Circular and hyperbolic trigonometry. Left: the point $(\cos\theta,\sin\theta)$ on the unit circle $x^2+y^2=1$, where the parameter $\theta$ is twice the area of the shaded sector. Right: the point $(\cosh\eta,\sinh\eta)$ on the right branch of the unit hyperbola $x^2-y^2=1$, where the rapidity $\eta$ is again twice the area of the shaded region. The hyperbola has the null lines $y=\pm x$ as asymptotes, which play the role of the light cone, and a Lorentz boost slides a point along the hyperbola as a rotation slides a point along the circle.}
+\label{fig:hyper}
+\end{figure}
+
+The circular and hyperbolic cases belong to a single parameterized family. Suppose an algebra contains an element $j$ with $j^2=\kappa$ and define
+\[
+e^{tj}=C_\kappa(t)+jS_\kappa(t),\qquad
+C_\kappa(t)=\sum_{n=0}^{\infty}\frac{\kappa^nt^{2n}}{(2n)!},\quad
+S_\kappa(t)=\sum_{n=0}^{\infty}\frac{\kappa^nt^{2n+1}}{(2n+1)!}.
+\]
+The resulting invariant is $C_\kappa^2(t)-\kappa S_\kappa^2(t)=1$. The case $\kappa=-1$ (complex numbers) gives the circular functions, $\kappa=1$ (split-complex numbers) gives the hyperbolic functions, and the intermediate case $\kappa=0$ (dual numbers) gives $C_0=1$ and $S_0=t$, a degenerate linear case associated with shear transformations and Galilean kinematics. One parameter thus derives three geometries whose characteristic formulas would otherwise be merely juxtaposed.
+
+%==============================================================
+\section{Four Operations on Quadratic Structure}
+%==============================================================
+
+The progression from the Pythagorean theorem to the Minkowski interval can be organized by four principal operations that its stages perform on a quadratic relation. The list is not offered as an exhaustive classification, since other operations appear along the way, among them restriction of domain to the Boolean hypercube, projection onto a lower-dimensional space of observation, and augmentation by an independent parameter. Table~\ref{tab:quadratic} lists the governing expressions.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Structure & Governing expression\\
+\midrule
+Pythagorean theorem & $a^2+b^2=c^2$\\
+Similar-figure areas & $\mu(F_a)+\mu(F_b)=\mu(F_c)$\\
+Circular trigonometry & $\cos^2\theta+\sin^2\theta=1$\\
+Cartesian distance & $d_E^2=\sum_k (x_k-y_k)^2$\\
+Law of cosines & $c^2=a^2+b^2-2ab\cos C$\\
+Binary disagreement & $d_H(A,B)=\norm{\ind_A-\ind_B}^2$\\
+Jaccard distance & $d_J=2D/(M+D)$\\
+Hyperbolic trigonometry & $\cosh^2\eta-\sinh^2\eta=1$\\
+Minkowski interval & $c^2\Delta\tau^2=c^2\Delta t^2-\Delta\mathbf x^2$\\
+Lorentz factor & $\gamma=(1-v^2/c^2)^{-1/2}$\\
+\bottomrule
+\end{tabular}
+\caption{Governing expressions in the progression from Pythagorean decomposition to Lorentzian spacetime.}
+\label{tab:quadratic}
+\end{table}
+
+The change of signature can be exhibited in a single parameterized family. For the quadratic forms $Q_\kappa(x,y,z)=x^2+y^2+\kappa z^2$ the unit level set $Q_\kappa=1$ is an ellipsoid (a sphere) for $\kappa=1$, a cylinder for $\kappa=0$, and a one-sheeted hyperboloid for $\kappa=-1$, as shown in Figure~\ref{fig:sig}. A rotation or translation moves each of these surfaces without altering its type, whereas the sign of $\kappa$ determines whether the form is positive definite, degenerate, or indefinite.
+
+
+\begin{figure}[H]
+\centering
+\pgfplotsset{sigstyle/.style={view={125}{22},width=5.2cm,hide axis,unit vector ratio*=1 1 1,xmin=-1.6,xmax=1.6,ymin=-1.6,ymax=1.6,zmin=-1.6,zmax=1.6,z buffer=sort}}
+\begin{minipage}{0.32\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[sigstyle]
+\addplot3[surf,domain=0:360,y domain=-90:90,samples=30,samples y=14,colormap={a}{color=(geomblue!10) color=(geomblue!50)},shader=flat,draw=geomblue!50,line width=0.1pt]
+ ({cos(x)*cos(y)},{sin(x)*cos(y)},{sin(y)});
+\end{axis}
+\end{tikzpicture}
+
+\small $\kappa=1$
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[sigstyle]
+\addplot3[surf,domain=0:360,y domain=-1.4:1.4,samples=30,samples y=8,colormap={a}{color=(geomgreen!10) color=(geomgreen!50)},shader=flat,draw=geomgreen!50,line width=0.1pt]
+ ({cos(x)},{sin(x)},{y});
+\end{axis}
+\end{tikzpicture}
+
+\small $\kappa=0$
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[sigstyle]
+\addplot3[surf,domain=0:360,y domain=-1.2:1.2,samples=30,samples y=12,colormap={a}{color=(geomred!10) color=(geomred!50)},shader=flat,draw=geomred!50,line width=0.1pt]
+ ({cosh(y)*cos(x)},{cosh(y)*sin(x)},{sinh(y)});
+\end{axis}
+\end{tikzpicture}
+
+\small $\kappa=-1$
+\end{minipage}
+\caption{Unit level sets $x^2+y^2+\kappa z^2=1$ of the quadratic family $Q_\kappa$. For $\kappa=1$ the form is positive definite and the level set is the compact sphere. For $\kappa=0$ the form is degenerate, with $z$ as a null direction, and the level set is the cylinder, unbounded along the null axis. For $\kappa=-1$ the form is indefinite and the level set is the one-sheeted hyperboloid, which approaches a cone at infinity. A coordinate change moves a level set rigidly, whereas a change of $\kappa$ changes its topology and its group of symmetries.}
+\label{fig:sig}
+\end{figure}
+
+What unites these expressions is not that they describe a single metric but that they can be studied through the preservation, restriction, normalization, and modification of quadratic relationships. Four distinct operations are involved. A change of coordinates, from Cartesian to polar or by an isometry, alters the description and leaves the metric unchanged. A change of figure, from squares to arbitrary similar figures, alters morphology and preserves quadratic scaling. A change of normalization, as in the Jaccard distance, alters a binary quadratic separation by a configuration-dependent denominator and produces a different distance structure. A change of signature, as in Minkowski geometry, alters the quadratic form itself and produces a different geometry with a different invariant structure and different symmetry group. A passive change of coordinates, which redescribes the same objects, should be distinguished from an active isometry, which transforms the objects themselves; both preserve intrinsic Euclidean distances. The operations omitted from the list are equally instructive. Restriction from $\mathbb R^n$ to $\{0,1\}^n$ leaves the expression for squared Euclidean distance unchanged and nonetheless makes it a metric, so that metric admissibility depends on the domain of evaluation as well as on the formula. Projection and augmentation alter what a representation retains: the sine is a projection of the circle and the helix is an augmentation of it. The four principal operations are fundamentally different from one another, and distinguishing them provides an organizing principle for the progression.
+
+%==============================================================
+\section{Representational Abundance and the Count of Results}
+%==============================================================
+
+The relationships developed above could be decomposed into a large collection of short audiovisual demonstrations. One animation could depict sine and cosine as projections of a circle, another could introduce the helix, a third could derive the law of cosines from a decomposed triangle. Further animations could treat Cartesian distance in polar coordinates, the inner product as projection, cosine similarity as angular alignment, set membership as vertices of a hypercube, Jaccard distance as normalized disagreement, the MinHash interpretation, the relation of Hamming to squared Euclidean distance, the failure of a Euclidean embedding for the four-set configuration, the light clock, and the passage from circular to hyperbolic functions. The number of possible presentations considerably exceeds the number of underlying results.
+
+A simple counting model makes the point. Define an artifact as an indexed pair of a proposition and a representational treatment, so that overlapping presentations of distinct propositions are counted separately. Suppose a corpus contains $N$ mathematical propositions and proposition $i$ admits $k_i$ distinct treatments. The number of independently presentable artifacts is at least
+\[
+V=\sum_{i=1}^{N}k_i.
+\]
+If pairwise relationships among propositions are also presented independently, the number of treatments grows approximately quadratically in $N$, and for combinations of up to $m$ propositions, under a simplified model in which $k_j$ bounds the number of presentations of a combination of $j$ propositions,
+\[
+V_m\le\sum_{j=1}^{m}\binom{N}{j}k_j.
+\]
+These expressions are illustrative combinatorial models, not empirical estimates of the number of meaningful mathematical explanations. Their purpose is to separate the potentially enormous space of representational artifacts from the much smaller collection of propositions that warrants them. The reduction of audiovisual production costs through generative systems sharpens the separation: a single mathematical text can become the basis of hundreds of individually packaged demonstrations without any corresponding increase in the number of established results. The production of representations is not the production of mathematical knowledge.
+
+%==============================================================
+\section{Representational Novelty and Mathematical Discovery}
+%==============================================================
+
+It would be mistaken to conclude that alternative representations are superficial. Some of the most consequential developments in mathematics have arisen from the recognition of previously unnoticed representational correspondences. Descartes' coordination of algebra and geometry made geometric problems accessible to algebraic manipulation \cite{descartes}. The complex exponential, with its origin in Euler's analysis \cite{euler}, provides an economical treatment of rotation and oscillation. Indicator vectors allow set operations to be studied with linear algebra. The probabilistic reading of Jaccard similarity yields both an elegant proof of the triangle inequality and an efficient approximation algorithm.
+
+The relevant distinction is therefore not between visual and symbolic mathematics, nor between abstract and concrete forms. It is between representations that restate an available relationship and representations that confer an additional epistemic or operational capability. Let $R_1(X)$ and $R_2(X)$ be two representations of a mathematical structure $X$, and suppose a translation $T:R_1(X)\to R_2(X)$ preserves the relevant relationships. The existence of $T$ establishes a correspondence and does not by itself establish that $R_2$ is preferable. The significance of the translation may lie instead in a reduction of proof complexity, an improvement in computational tractability, the exposure of an invariant, the identification of a generalization, or the recovery of a previously inaccessible relationship. A representation can therefore be associated with an operational profile,
+\[
+\mathcal U(R)=\big(P(R),C(R),I(R),G(R),E(R)\big),
+\]
+whose components characterize proof accessibility, computational tractability, invariant exposure, generalizability, and explanatory utility. The profile is not a universally measurable scalar, because different representations are advantageous along different components. The complex exponential is advantageous for composing rotations, Cartesian coordinates for computing componentwise displacement, indicator vectors for connecting set operations to linear algebra, and the MinHash representation for probabilistic estimation. The significance of each lies in the operations it makes possible and not in its capacity to be animated.
+
+Three forms of novelty can accordingly be separated. Representational novelty changes the encoding or presentation of a structure. Operational novelty changes the accessibility of proofs, computations, or deductions. Structural novelty changes the mathematical relationships established. The MinHash construction is operational: it converts a set comparison into a probabilistic estimation procedure and exposes a proof of the triangle inequality. The Lorentzian construction is structural, since a change of signature alters the symmetry group and introduces null directions. The helix occupies an intermediate position, representationally simple and yet informationally nontrivial because it distinguishes revolutions that the circle identifies. Representational equivalence does not entail operational equivalence, because two descriptions of one structure can differ radically in the resources needed to extract a consequence.
+
+%==============================================================
+\section{The Manufacture of Mathematical Astonishment}
+%==============================================================
+
+The short-form audiovisual economy introduces a further complication by rewarding the presentation of mathematical relationships as revelations. A familiar identity can be accompanied by elaborate animation, dramatic music, and language suggesting that an elementary object conceals a profound secret. The audience's experience of surprise becomes the commodity produced. This can be understood as a form of epistemic arbitrage: established knowledge is inexpensive to reproduce, yet its presentation to an unfamiliar audience can generate a perception of novelty. The conceptual density of such material is often very low relative to its duration, since an identity that takes two seconds to read can become a sixty-second audiovisual spectacle, and generative systems make the potential supply of such material practically inexhaustible. An entire corpus could be fragmented automatically without producing a single new theorem, so that the volume of apparent mathematical activity grows while the body of mathematical knowledge stays fixed.
+
+Nothing is objectionable in communicating established knowledge. Mathematical education necessarily involves the repeated presentation of results that are new to the learner and not new to mathematics. The difficulty arises when the distinction between pedagogical novelty and disciplinary novelty is systematically obscured. The helix animation of sine and cosine illustrates the point. It makes the relation between oscillation and rotation intelligible to a newcomer, and it is a legitimate teaching device. Presented as a three-dimensional secret, it is misleading, because the third dimension is the parameter against which a two-dimensional rotation is plotted, and the equivalence of sine and cosine is already implicit in the interchange of opposite and adjacent sides of a right triangle. For a reader who has used these relations for decades the animation is a repackaging of familiar structure.
+
+The informational value of an explanation is thus relative to the recipient. If $K$ denotes the recipient's available knowledge and $R$ a presentation, the incremental contribution of $R$ can be expressed through conditional information, $\Delta I(R\mid K)$. The notation does not define a directly measurable quantity without a more specific probabilistic or epistemic model. It does express the distinction between the complexity of a presentation and the novelty of what the presentation communicates. An elaborate presentation can have low incremental informational value, and a compact equation can have enormous incremental value. Duration, production complexity, and apparent sophistication are consequently unreliable proxies for mathematical significance.
+
+%==============================================================
+\section{Conclusion}
+%==============================================================
+
+The progression from elementary trigonometry through Cartesian distance, inner-product geometry, cosine similarity, and Jaccard distance to Lorentzian spacetime shows considerable unity beneath heterogeneous constructions. Sine and cosine are complementary projections of a normalized configuration. The law of cosines relates magnitude, orientation, and separation. The Cartesian formula expresses the same Euclidean metric through coordinate differences, and the inner product supplies the generative algebraic structure connecting the formulations. Through indicator representations, set intersection becomes an inner product, symmetric difference becomes squared Euclidean distance, and cardinality becomes squared norm. The Jaccard distance emerges when absolute disagreement is normalized by the extent of the configurations compared, and the relation
+\[
+d_J(A,B)=\frac{2\norm{\mathbf a-\mathbf b}^2}{\norm{\mathbf a}^2+\norm{\mathbf b}^2+\norm{\mathbf a-\mathbf b}^2}
+\]
+records the continuity of geometric and set-theoretic comparison.
+
+The same constructions also display the limits of that unity. The Jaccard normalization introduces a different distance structure, since algebraic derivability from Euclidean quantities does not establish Euclidean equivalence, just as a monotonic correspondence between similarity coefficients does not establish equivalence of metric properties. A change of signature, as in the Lorentzian interval, produces a different geometry altogether. The deeper lesson is that a transformation of representation must be distinguished from a transformation of the structure represented.
+
+The distinction supplies a criterion for evaluating mathematical communication. The capacity to generate numerous geometric interpretations of a formula is not evidence of numerous mathematical discoveries. The value of a representation is assessed by the distinctions it preserves, the invariants it reveals, the proofs it enables, and the operations it renders accessible. Mathematics is not exhausted by the proliferation of its representations. Its content resides in the relationships that remain intelligible across them, together with the new structures that arise when those relationships are deliberately transformed.
+
+%==============================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
+\small
+
+\bibitem{broder}
+A.~Z. Broder.
+On the Resemblance and Containment of Documents.
+In \emph{Proceedings of Compression and Complexity of Sequences}, pages 21--29, 1997.
+\url{https://doi.org/10.1109/SEQUEN.1997.666900}
+
+\bibitem{descartes}
+R.~Descartes.
+\emph{La G\'eom\'etrie}.
+Leiden, 1637.
+
+\bibitem{dice}
+L.~R. Dice.
+Measures of the Amount of Ecologic Association Between Species.
+\emph{Ecology}, 26(3):297--302, 1945.
+
+\bibitem{einstein}
+A.~Einstein.
+Zur Elektrodynamik bewegter K\"orper.
+\emph{Annalen der Physik}, 17(10):891--921, 1905.
+\url{https://doi.org/10.1002/andp.19053221004}
+
+\bibitem{euclid}
+Euclid.
+\emph{The Thirteen Books of the Elements}, Book VI, Proposition 31.
+Translated by T.~L. Heath. Dover, New York, 1956.
+
+\bibitem{euler}
+L.~Euler.
+\emph{Introductio in Analysin Infinitorum}.
+Lausanne, 1748.
+
+\bibitem{jaccard}
+P.~Jaccard.
+\'Etude Comparative de la Distribution Florale dans une Portion des Alpes et du Jura.
+\emph{Bulletin de la Soci\'et\'e Vaudoise des Sciences Naturelles}, 37:547--579, 1901.
+
+\bibitem{jordanvonneumann}
+P.~Jordan and J.~von Neumann.
+On Inner Products in Linear, Metric Spaces.
+\emph{Annals of Mathematics}, 36(3):719--723, 1935.
+
+\bibitem{kosub}
+S.~Kosub.
+A Note on the Triangle Inequality for the Jaccard Distance.
+\emph{Pattern Recognition Letters}, 120:36--38, 2019.
+
+\bibitem{manning}
+C.~D. Manning, P.~Raghavan, and H.~Sch\"utze.
+\emph{Introduction to Information Retrieval}.
+Cambridge University Press, 2008.
+
+\bibitem{minkowskispace}
+H.~Minkowski.
+Raum und Zeit.
+\emph{Physikalische Zeitschrift}, 10:104--111, 1909.
+
+\bibitem{minkowski}
+H.~Minkowski.
+Die Grundgleichungen f\"ur die elektromagnetischen Vorg\"ange in bewegten K\"orpern.
+\emph{Nachrichten von der Gesellschaft der Wissenschaften zu G\"ottingen}, pages 53--111, 1908.
+
+\bibitem{rogerstanimoto}
+D.~J. Rogers and T.~T. Tanimoto.
+A Computer Program for Classifying Plants.
+\emph{Science}, 132(3434):1115--1118, 1960.
+\url{https://doi.org/10.1126/science.132.3434.1115}
+
+\bibitem{schoenberg}
+I.~J. Schoenberg.
+Metric Spaces and Positive Definite Functions.
+\emph{Transactions of the American Mathematical Society}, 44(3):522--536, 1938.
+
+\bibitem{sorensen}
+T.~S{\o}rensen.
+A Method of Establishing Groups of Equal Amplitude in Plant Sociology Based on Similarity of Species Content.
+\emph{Biologiske Skrifter}, 5(4):1--34, 1948.
+
+\bibitem{tanimoto}
+T.~T. Tanimoto.
+An Elementary Mathematical Theory of Classification and Prediction.
+Internal report, IBM Corporation, 1958.
+
+\bibitem{tversky}
+A.~Tversky.
+Features of Similarity.
+\emph{Psychological Review}, 84(4):327--352, 1977.
+
+\end{thebibliography}
+
+\end{document}
