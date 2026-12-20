@@ -1,5 +1,9 @@
 # Constraint Geometry
 
+[The Distributed Conditions of Intelligence](https://standardgalactic.github.io/calculus/distributed-conditions-textbook.pdf)
+
+* [The Mathematical Limits of Generative Models](https://standardgalactic.github.io/calculus/distributed-conditions-oscilloscope.html)
+
 [Quadratic Invariants and Relational Distance](https://standardgalactic.github.io/calculus/Quadratic-Invariants-and-Relational-Distance.pdf)
 
 * [How Pythagoras Links Algorithms to Spacetime](https://standardgalactic.github.io/calculus/quadratic-invariants-oscilloscope.html)

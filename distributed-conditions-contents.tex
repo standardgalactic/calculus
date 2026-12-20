@@ -1,0 +1,1170 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,longtable}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\setstretch{1.1}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\newcommand{\E}{\mathbb{E}}
+\title{The Distributed Conditions of Intelligence}
+\author{Flyxion\\Independent Researcher}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\large Annotated Contents and Register of Results
+\end{center}
+\thispagestyle{empty}
+\newpage
+\tableofcontents
+\newpage
+\section{Subject and Plan of the Course}
+
+The book treats constrained generative systems: processes that produce extensive variation from compact specifications while preserving the relationships that make the output usable. Film, sound synthesis, procedural geometry, and narrative supply concrete cases in which apparent complexity is generated economically and usefulness depends on what is held fixed. The development of language models from small, carefully governed sources is the sustained application. The subject is broader than a training manual, because the same questions arise in every domain: what a generator specifies, what randomness contributes, and which properties survive variation.
+
+The course is cumulative. It begins with representations, transformations, equivalence relations, probability, information, and computational cost. These support an account of procedural generation, in which the specification, the randomness, and the invariants of a generator are separated. Provenance, evidence, and verification follow, distinguishing information already present in a source from knowledge introduced by a teacher, a procedure, or an external observation. A self-contained part then constructs the language model itself: tokenization and sequence representation, next-token likelihood, embeddings, attention and positional information, architectural composition, differentiation, optimization, and the numerical practice of batching, stable arithmetic, and checkpointing. Each piece is specified as a module that a reader can implement and test independently. Only after these foundations does the book construct corpus expansion, recursive generation, evaluation, calibration, and repair. Modular composition then asks what survives when the components are assembled, and the final part treats the difficulty of drawing a boundary around research that contributes to training.
+
+The first chapter is an introductory essay that states the problem and the formal setting. The remaining chapters develop the definitions, constructions, propositions, counterexamples, and experiments that the problem requires. The dependency structure is one of results, not of a single extended proof: a theorem about information preservation supports the treatment of synthetic expansion, a counterexample separating fidelity from truth motivates external validation, results about dependence explain why repeated agreement provides weak confirmation, interface contracts support modular composition, and results about adaptive evaluation explain why iterative repair requires fresh assessment. Every entry in the register below earns its place by enabling a later construction or by marking a limit on one.
+
+\section{Forms of Warrant}
+
+Claims in the course differ in the kind of support they can receive, and the register marks each entry with one of six codes. A \emph{definition} (D) fixes a usage and is neither true nor false; the reader's task is to give an instance and a non-instance. A \emph{theorem} (T) is a theorem or proposition proved from explicit assumptions, and each proof names the assumptions it uses; the data-processing inequality is an example. A \emph{counterexample or construction} (C) shows that a tempting inference fails or that a property is attainable; the separation of fidelity from truth is an example. A \emph{modeling assumption} (M) is stipulated to make a question tractable, and its adequacy is not a mathematical matter; representing a learner by a family of predictors is an example. An \emph{empirical hypothesis} (E) is stated with an observable and an outcome that would falsify it; audience tolerance for camera movement is an example. A \emph{normative argument} (N) is evaluated by ethical and political reasoning, with its premises listed; the legitimacy of restricting research is an example.
+
+An entry may carry several codes when it contains claims of different forms, as when a definition is paired with a theorem about it; the register then lists each code, and the profile counts each claim separately. Mixed claims are decomposed. The statement that continuity matters to an audience splits into a converse theorem about identification under limited capacity (T) and a hypothesis about the capacity of actual audiences (E). The statement that a restriction on research is unjustified splits into theorems about what observable features can separate (T), an estimate of how efficiency grows (E), and a conclusion about legitimacy that needs premises beyond both (N). Teaching these as separate forms is intended to give readers a common vocabulary for their differences.
+
+\section{Structure of the Course}
+
+\subsection{Parts and Prerequisites}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.6cm}p{5.2cm}p{3.0cm}p{3.6cm}@{}}
+\toprule
+Ch. & Title & Direct prerequisites & Enables\\
+\midrule
+1 & Constrained Generative Systems & none & 2, 11 and 22\\
+2 & Representations, Transformations, and Equivalence & 1 & 3, 4, 5, 10, 12 and 14\\
+3 & Probability, Information, and Dependence & 2 & 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 17, 18, 19, 20, 21, 24 and 25\\
+4 & Computational Cost and Description & 2 and 3 & 5, 6 and 18\\
+5 & Generators, Parameters, and Randomness & 2, 3 and 4 & none\\
+6 & Procedural Geometry and Rewriting & 4 & none\\
+7 & Superposition and Sound Synthesis & 3 & none\\
+8 & Cooperating Channels & 3 & 10\\
+9 & Continuity, Identity, and Integration Capacity & 3 & none\\
+10 & Constrained Uncertainty and Narrative Inference & 2, 3 and 8 & 15\\
+11 & Provenance and Sources & 1 and 3 & 12, 18, 22 and 23\\
+12 & Fidelity, Truth, and Verification & 2 and 11 & 13\\
+13 & Dependence Among Judgments & 3 and 12 & 18 and 23\\
+14 & Sequence Representation and Tokenization & 2 and 3 & 15 and 23\\
+15 & Likelihood Models and Embeddings & 3, 10 and 14 & 16 and 17\\
+16 & Attention and Architecture & 15 & 17\\
+17 & Differentiation, Optimization, and Numerical Practice & 3, 15 and 16 & 23\\
+18 & Corpus Expansion & 3, 4, 11 and 13 & 23\\
+19 & Recursive Generation and Collapse & 3 & 23\\
+20 & Evaluation and Adaptive Reuse & 3 & 21 and 23\\
+21 & Calibration and Directed Repair & 3 and 20 & 23\\
+22 & Interfaces, Contracts, and Modular Composition & 1 and 11 & 23 and 24\\
+23 & The Assembled Pipeline & 11, 13, 14, 17, 18, 19, 20, 21 and 22 & none\\
+24 & Distributed Capability and the Scope of Restriction & 3 and 22 & 25\\
+25 & Abundance, Selection, and Authority & 3 and 24 & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Direct prerequisites are those chapters whose register entries a chapter's entries cite. The recommended reading order is the order of the chapters, and a few chapters are placed after others for conceptual reasons without mathematical dependence (the generator concept of Chapter 5 for Chapters 6 and 7, and the expansion of Chapter 18 for Chapters 19 and 20).
+
+\subsection{Dependency Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+\node[font=\scriptsize,align=center] at (0.00,0.9) {Part I};
+\node[font=\scriptsize,align=center] at (2.30,0.9) {Part II};
+\node[font=\scriptsize,align=center] at (4.60,0.9) {Part III};
+\node[font=\scriptsize,align=center] at (6.90,0.9) {Part IV};
+\node[font=\scriptsize,align=center] at (9.20,0.9) {Part V};
+\node[font=\scriptsize,align=center] at (11.50,0.9) {Part VI};
+\node[font=\scriptsize,align=center] at (13.80,0.9) {Part VII};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n1) at (0.00,0.00) {1};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n2) at (0.00,-0.95) {2};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n3) at (0.00,-1.90) {3};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n4) at (0.00,-2.85) {4};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n5) at (2.30,0.00) {5};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n6) at (2.30,-0.95) {6};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n7) at (2.30,-1.90) {7};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n8) at (2.30,-2.85) {8};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n9) at (2.30,-3.80) {9};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n10) at (2.30,-4.75) {10};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n11) at (4.60,0.00) {11};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n12) at (4.60,-0.95) {12};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n13) at (4.60,-1.90) {13};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n14) at (6.90,0.00) {14};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n15) at (6.90,-0.95) {15};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n16) at (6.90,-1.90) {16};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n17) at (6.90,-2.85) {17};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n18) at (9.20,0.00) {18};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n19) at (9.20,-0.95) {19};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n20) at (9.20,-1.90) {20};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n21) at (9.20,-2.85) {21};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n22) at (11.50,0.00) {22};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n23) at (11.50,-0.95) {23};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n24) at (13.80,0.00) {24};
+\node[circle,draw,inner sep=0pt,minimum size=6.5mm,font=\scriptsize] (n25) at (13.80,-0.95) {25};
+\draw[->,thin,gray] (n4) to (n5);
+\draw[->,thin,gray] (n4) to (n6);
+\draw[->,thin,gray,bend left=45] (n8) to (n10);
+\draw[->,thin,gray] (n11) to (n12);
+\draw[->,thin,gray] (n12) to (n13);
+\draw[->,thin,gray,bend left=18] (n10) to (n15);
+\draw[->,thin,gray] (n14) to (n15);
+\draw[->,thin,gray] (n15) to (n16);
+\draw[->,thin,gray] (n16) to (n17);
+\draw[->,thin,gray,bend left=18] (n4) to (n18);
+\draw[->,thin,gray,bend left=18] (n13) to (n18);
+\draw[->,thin,gray] (n20) to (n21);
+\draw[->,thin,gray,bend left=18] (n11) to (n22);
+\draw[->,thin,gray,bend left=18] (n17) to (n23);
+\draw[->,thin,gray] (n18) to (n23);
+\draw[->,thin,gray] (n19) to (n23);
+\draw[->,thin,gray] (n21) to (n23);
+\draw[->,thin,gray] (n22) to (n23);
+\draw[->,thin,gray] (n22) to (n24);
+\draw[->,thin,gray] (n24) to (n25);
+\draw[->,thin,dashed,gray] (n5) to (n6);
+\draw[->,thin,dashed,gray,bend left=45] (n5) to (n7);
+\draw[->,thin,dashed,gray] (n18) to (n19);
+\draw[->,thin,dashed,gray,bend left=45] (n18) to (n20);
+\end{tikzpicture}
+\caption{Chapter dependencies by part. Solid arrows show mathematical prerequisites and dashed arrows show recommended order. Edges implied by longer paths and edges leaving Chapters 1, 2, and 3 are omitted for legibility; the table above lists every direct prerequisite.}
+\end{figure}
+
+\subsection{Reading Pathways}
+
+The construction is modular, so portions can be studied independently. Each pathway lists the chapters and modules it requires with all prerequisites included: the chapter list is the closure of the stated aim under the prerequisite relation and under the chapters cited by the modules involved.
+
+\begin{center}\small
+\begin{tabular}{@{}p{5.6cm}p{3.6cm}p{2.8cm}@{}}
+\toprule
+Study aim & Chapters & Modules\\
+\midrule
+Source comparison without training a model & 1 to 3, 11 to 13 & M1, M2, M5, M6\\
+Procedural examples without designing an optimizer & 1 to 10 & M3\\
+Building a small language model from scratch & 1 to 3, 8, 10, 14 to 17 & M7 to M10\\
+Calibration and repair of an existing small system & 1 to 3, 20, 21 & M12 to M14\\
+Modular composition and fault localization & 1 to 3, 11, 22 & M1, M15\\
+The full construction & 1 to 5, 7 to 23 & M1 to M15\\
+Boundary analysis of research restrictions & 1 to 3, 11, 22, 24, 25 & None\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Annotated Contents}
+
+\subsection{Part I. Problem and Foundations}
+
+\paragraph{Chapter 1. Constrained Generative Systems.} The opening chapter states the problem. Apparent complexity can be generated economically, yet usefulness depends on which relationships survive variation. The formal setting $D=G(S;K,U)$, $M=T(A(D,V,S))$ separates generation, verification, selection, and training, so that each can be studied alone while their composition exposes dependencies that an undifferentiated account of pretraining conceals. The film, sound, and geometry examples supply intuitions and counterexamples, and the formal development stands without them. The chapter also introduces the forms of warrant used throughout.
+
+\noindent\textit{Prerequisites.} None. \textit{Register.} Entries 1.1 to 1.2 (2 definitions): 1.1 Formal setting; 1.2 Forms of warrant. \textit{Construction.} Readers classify a supplied set of candidate claims by form of warrant and state, for each, what would count as establishing it.
+
+\paragraph{Chapter 2. Representations, Transformations, and Equivalence.} Sets, maps, kernels of maps, equivalence relations, and quotients are developed with one purpose: to make task identity precise. A task map $\phi$ declares what must survive a transformation, and a counterexample shows that invariants are relative to tasks. The chapter separates the definition of an equivalence from the empirical question whether the chosen map captures what an audience or application needs.
+
+\noindent\textit{Prerequisites.} Chapter 1. \textit{Register.} Entries 2.1 to 2.5 (2 definitions, 1 theorem, 1 counterexample, 1 empirical hypothesis): 2.1 Task map; 2.2 Factorization; 2.3 Task-preserving transformation; 2.4 Invariants are task-relative; 2.5 Adequacy of the task map. \textit{Construction.} Readers implement task maps on a small text collection (entity identity, negation, attribution) and test which transformations preserve each.
+
+\paragraph{Chapter 3. Probability, Information, and Dependence.} Probability, kernels, entropy, relative entropy, mutual information, and total variation are developed to the point at which every later limit can be read as an inequality in this family. The data-processing inequality, Fano's inequality, the test-advantage bound, the synergy construction, and the variance of equicorrelated averages are proved here and reused in nearly every subsequent chapter.
+
+\noindent\textit{Prerequisites.} Chapter 2. \textit{Register.} Entries 3.1 to 3.6 (1 definition, 4 theorems, 1 counterexample): 3.1 Information quantities; 3.2 Data-processing inequality; 3.3 Fano's inequality; 3.4 Test advantage; 3.5 Synergy; 3.6 Equicorrelated averages. \textit{Construction.} Readers compute information quantities from simulated joint laws, verify the data-processing inequality numerically, and reproduce the synergy construction.
+
+\paragraph{Chapter 4. Computational Cost and Description.} Description complexity, the counting bound, and usable information under a bounded predictor family separate information from its accessibility. The central counterexample shows that a deterministic transformation can raise what a limited learner can use without raising Shannon information, which later explains why corpus expansion can help without supplying evidence.
+
+\noindent\textit{Prerequisites.} Chapters 2 and 3. \textit{Register.} Entries 4.1 to 4.5 (2 definitions, 2 theorems, 1 counterexample, 1 modeling assumption): 4.1 Description complexity; 4.2 Counting bound; 4.3 Usable information; 4.4 Usability can rise under transformation; 4.5 Learner as predictor family. \textit{Construction.} Readers bound the complexity of generated sequences with general-purpose compressors and reproduce the logistic exclusive-or experiment.
+
+\subsection{Part II. Procedural Generation}
+
+\paragraph{Chapter 5. Generators, Parameters, and Randomness.} A generator is specified by parameters and randomness. Exact reproduction of an object requires its randomness, whereas acceptable generation requires only a member of the class that an observer treats as equivalent. The cost of acceptable generation is governed by the entropy of the observation, and most objects have no compact generator at all, so economy is a property of structured classes.
+
+\noindent\textit{Prerequisites.} Chapters 2, 3 and 4. \textit{Register.} Entries 5.1 to 5.6 (1 definition, 4 theorems, 1 empirical hypothesis): 5.1 Generator, faithfulness; 5.2 Seed sufficiency; 5.3 Indistinguishability; 5.4 Random-bit cost; 5.5 Scarcity of compact generators; 5.6 Audience equivalence classes. \textit{Construction.} Readers build a gradient generator and an entropy-optimal sampler, measure random bits consumed, and test faithfulness with a two-sample classifier.
+
+\paragraph{Chapter 6. Procedural Geometry and Rewriting.} Rewriting systems and iterated function systems supply compact descriptions of extensive geometry. The chapter proves that iterates have logarithmic complexity relative to their length, that simple rewriting rules preserve structural invariants such as the tree property, and that contraction systems have unique attractors. A counterexample shows that equal description size does not guarantee the required constraints.
+
+\noindent\textit{Prerequisites.} Chapter 4. \textit{Register.} Entries 6.1 to 6.6 (1 definition, 4 theorems, 1 counterexample): 6.1 D0L system; 6.2 Complexity of iterates; 6.3 Invariant preservation; 6.4 Hutchinson; 6.5 Moran formula; 6.6 Equal description size, different structure. \textit{Construction.} Readers implement rewriting and contraction generators, check invariants automatically, and compare box-counting estimates with the Moran formula.
+
+\paragraph{Chapter 7. Superposition and Sound Synthesis.} Sound synthesis by superposition of random events is treated through shot noise. Campbell's results give moments, a limit theorem gives the Gaussian regime, spectra follow from the event shape, and clustering appears as overdispersion measured by the Fano factor. The chapter separates these theorems from the empirical question which textures listeners can distinguish.
+
+\noindent\textit{Prerequisites.} Chapter 3. \textit{Register.} Entries 7.1 to 7.7 (1 definition, 5 theorems, 1 empirical hypothesis): 7.1 Shot noise; 7.2 Campbell mean and variance; 7.3 Gaussian limit; 7.4 Spectrum; 7.5 Overdispersion; 7.6 Maximum entropy; 7.7 Discrimination of textures. \textit{Construction.} Readers synthesize rain and applause, verify moments and spectra, estimate Fano factors, and design a discrimination experiment.
+
+\paragraph{Chapter 8. Cooperating Channels.} Evidence from several channels is combined under conditional independence, and the combination is additive on the log-odds scale. Bounds, optimal weighting, and cost allocation follow, and correlation and synergy show where additivity fails. The film soundtrack serves as a case, with the empirical claim about added value kept distinct from its mathematical analogues.
+
+\noindent\textit{Prerequisites.} Chapter 3. \textit{Register.} Entries 8.1 to 8.7 (5 theorems, 1 counterexample, 1 empirical hypothesis): 8.1 Log-odds additivity; 8.2 Bhattacharyya bound; 8.3 Precision-weighted fusion; 8.4 Correlated channels; 8.5 Context-dependent evidence; 8.6 Cost allocation; 8.7 Added value. \textit{Construction.} Readers simulate multichannel fusion, compare error rates with the Bhattacharyya bound, and design a viewer study.
+
+\paragraph{Chapter 9. Continuity, Identity, and Integration Capacity.} Continuity is formalized as low entropy rate of an identity process, and integration capacity as channel capacity. A converse shows that no strategy reliably tracks identities when the rate of new distinctions exceeds capacity, individually tolerable sources of novelty can accumulate past capacity, and detection of change has a minimum delay. A counterexample shows that locally fluent text can have maximal drift of defined terms.
+
+\noindent\textit{Prerequisites.} Chapter 3. \textit{Register.} Entries 9.1 to 9.6 (1 definition, 3 theorems, 1 counterexample, 1 empirical hypothesis): 9.1 Identity chain; 9.2 Capacity converse; 9.3 Accumulation; 9.4 Detection delay; 9.5 Fluency without continuity; 9.6 Integration capacity. \textit{Construction.} Readers simulate identity tracking over a noisy channel, compare error with the converse, and measure definition drift in generators with and without persistence.
+
+\paragraph{Chapter 10. Constrained Uncertainty and Narrative Inference.} Narrative inference is modeled with a closed hypothesis space. Attention is rewarded under fair resolution, can be made unrewarding by an adaptive resolver, and has infinite cost under open resolution. Identifiability and retrospective significance are proved, and the chapter shows how constructed question and answer pairs can be coherent while unfaithful.
+
+\noindent\textit{Prerequisites.} Chapters 2, 3 and 8. \textit{Register.} Entries 10.1 to 10.8 (6 theorems, 1 counterexample, 1 empirical hypothesis): 10.1 Conservation of expected evidence; 10.2 Fair resolution; 10.3 Adaptive resolver; 10.4 Open hypothesis space; 10.5 Identifiability; 10.6 Retrospective significance; 10.7 Coherent but unsupported pairs; 10.8 Constrained resolution and satisfaction. \textit{Construction.} Readers build a mystery generator with a closed hypothesis space, compare fair and adaptive resolvers by log score, and test synthetic tasks with unique and non-unique answers.
+
+\subsection{Part III. Provenance and Evidence}
+
+\paragraph{Chapter 11. Provenance and Sources.} Provenance separates what a source contains from what a teacher, a procedure, or an external observation adds. A registry with semiring-valued provenance supports withdrawal propagation, and an information decomposition credits the teacher separately from the source. Two senses of independence are distinguished.
+
+\noindent\textit{Prerequisites.} Chapters 1 and 3. \textit{Register.} Entries 11.1 to 11.6 (2 definitions, 3 theorems, 1 modeling assumption): 11.1 Source registry; 11.2 Universal property; 11.3 Withdrawal propagation; 11.4 Information accounting; 11.5 Two independences; 11.6 Background convention. \textit{Construction.} Readers annotate a small document-to-example pipeline with provenance, withdraw a source, and verify propagation.
+
+\paragraph{Chapter 12. Fidelity, Truth, and Verification.} Fidelity to a source is defined through a strength ordering and a four-valued status. A counterexample separates fidelity from truth and a bound relates them through source reliability, motivating external validation as a distinct step. Verification accuracy on qualification, negation, and modality is identified as an empirical matter.
+
+\noindent\textit{Prerequisites.} Chapters 2 and 11. \textit{Register.} Entries 12.1 to 12.6 (2 definitions, 2 theorems, 1 counterexample, 1 empirical hypothesis): 12.1 Faithfulness; 12.2 Weakening; 12.3 Four-valued status; 12.4 Fidelity does not imply truth; 12.5 Truth bound; 12.6 Verifier accuracy. \textit{Construction.} Readers build a source-comparison tool on a hand-annotated set and report fidelity and truth separately.
+
+\paragraph{Chapter 13. Dependence Among Judgments.} Agreement among verifiers is not independent confirmation. Fr\'echet bounds show what unanimity can guarantee, systematic error makes repetition weaker than independence predicts, copied judgments contribute once, and equicorrelated judgments have an effective independent number. Error correlation across models is an empirical quantity. Base rates and cascade ordering are treated here because they determine what verification can guarantee at scale: for a fixed false-accept rate the precision of accepted items falls with the prevalence of good items, and screening stages have a cost-minimizing order.
+
+\noindent\textit{Prerequisites.} Chapters 3 and 12. \textit{Register.} Entries 13.1 to 13.8 (1 definition, 5 theorems, 1 counterexample, 1 empirical hypothesis): 13.1 Verifier error rates; 13.2 Fr\'echet bounds; 13.3 Systematic error; 13.4 Copied judgments; 13.5 Effective number of contributions; 13.6 Error correlation; 13.7 Prevalence and precision; 13.8 Cascade order. \textit{Construction.} Readers run several checkers on one labeled set, estimate error correlations, and compute effective independent counts and Fr\'echet intervals, and compute precision at several prevalences.
+
+\subsection{Part IV. Construction of a Language Model}
+
+\paragraph{Chapter 14. Sequence Representation and Tokenization.} Text becomes a sequence over a finite vocabulary. A tokenizer is a pair of maps, lossless exactly when injective, and the source-coding bound limits how short an encoding can be. Byte-pair merging is defined and shown to terminate and to be invertible, while a counterexample shows that segmentation depends on the training corpus. Quantities per token are not comparable across tokenizers, so evaluation uses bits per byte, and the finite-context assumption is stated explicitly.
+
+\noindent\textit{Prerequisites.} Chapters 2 and 3. \textit{Register.} Entries 14.1 to 14.9 (2 definitions, 4 theorems, 1 counterexample, 1 modeling assumption, 1 empirical hypothesis): 14.1 Tokenizer; 14.2 Losslessness is injectivity; 14.3 Source coding bound; 14.4 Byte-pair merging; 14.5 Properties of byte-pair encoding; 14.6 Segmentation depends on the training corpus; 14.7 Per-token quantities are not comparable; 14.8 Finite context; 14.9 Vocabulary size and small sources. \textit{Construction.} Readers implement byte-pair training, encoding, and decoding, verify the round trip on held-out text, and compare tokens per byte and bits per byte across vocabulary sizes.
+
+\paragraph{Chapter 15. Likelihood Models and Embeddings.} A language model is a family of conditional distributions over the next token. The chain rule shows that the autoregressive factorization restricts only the parametrization, and cross-entropy is shown to equal entropy plus relative entropy, so training by likelihood is divergence minimization. Perplexity and bits per byte are defined and related, count models are analyzed and shown to need smoothing, and embeddings, unembeddings, and the softmax gradient supply the pieces of a neural model. The softmax bottleneck gives the first limit on what a model of width $d$ can express.
+
+\noindent\textit{Prerequisites.} Chapters 3, 10 and 14. \textit{Register.} Entries 15.1 to 15.10 (2 definitions, 7 theorems, 1 empirical hypothesis): 15.1 Autoregressive model; 15.2 Factorization is no restriction; 15.3 Cross-entropy; 15.4 Held-out estimate; 15.5 Perplexity; 15.6 Count models need smoothing; 15.7 Embedding and unembedding; 15.8 Softmax cross-entropy gradient; 15.9 Softmax bottleneck; 15.10 Counts versus neural models at small size. \textit{Construction.} Readers build smoothed $n$-gram models, evaluate bits per byte on a held-out set, implement softmax cross-entropy with its gradient, and check the gradient by finite differences.
+
+\paragraph{Chapter 16. Attention and Architecture.} Attention is defined as a masked convex combination of value vectors. The chapter proves that the causal mask confines dependence to earlier positions, that attention without positional information ignores the order of the prefix, and that rotary rotation makes scores depend on relative offset. The transformer block is defined and its parameter and computation counts are derived. A construction shows how an off-by-one mask makes the loss fall without learning, and a perturbation test detects it.
+
+\noindent\textit{Prerequisites.} Chapter 15. \textit{Register.} Entries 16.1 to 16.9 (3 definitions, 4 theorems, 1 counterexample, 1 empirical hypothesis): 16.1 Scaled dot-product attention; 16.2 Convexity and causality; 16.3 Order must be supplied; 16.4 Positional information; 16.5 Relative dependence of rotary scores; 16.6 Transformer; 16.7 Size and cost; 16.8 Mask leak; 16.9 Position schemes at small size. \textit{Construction.} Readers implement masked attention and a small transformer, run the causal perturbation test and the permutation test, and compare parameter counts with the formula.
+
+\paragraph{Chapter 17. Differentiation, Optimization, and Numerical Practice.} Training is gradient-based optimization of a composition of differentiable operations. Reverse-mode differentiation computes all partial derivatives at a bounded multiple of forward cost, finite differences give an independent check, and backward rules are derived for the primitives used. Optimizers are defined, convergence is stated for the convex case, and the limits of that analysis for the actual objective are acknowledged. Minibatch variance, duplicated data, stable log-sum-exp, exact resumption from checkpoints, and training cost complete the numerical practice, while the effect of schedules remains empirical.
+
+\noindent\textit{Prerequisites.} Chapters 3, 15 and 16. \textit{Register.} Entries 17.1 to 17.11 (1 definition, 8 theorems, 1 counterexample, 1 modeling assumption, 1 empirical hypothesis): 17.1 Reverse-mode differentiation; 17.2 Gradient checking; 17.3 Backward rules for primitives; 17.4 Optimizers; 17.5 Gradient descent on smooth convex functions; 17.6 Nonconvex training objectives; 17.7 Minibatch gradients; 17.8 Stable log-sum-exp; 17.9 Resumption equivalence; 17.10 Schedules and stability at small size; 17.11 Training compute. \textit{Construction.} Readers implement reverse-mode differentiation for the operations of Chapter 16, check it against finite differences, train a small model on a small source, and test that a run resumed from a checkpoint matches an uninterrupted run.
+
+\subsection{Part V. Construction from Small Sources}
+
+\paragraph{Chapter 18. Corpus Expansion.} Expansion of a small source is analyzed with the earlier tools. Generated volume cannot increase information about the world beyond source and stated background, garbling cannot reduce Bayes risk, and a teacher's contribution is accounted separately. Expansion can nevertheless raise usable information, which defines the legitimate purpose of transformation. A ledger records purpose, acceptance test, and effective independent sources.
+
+\noindent\textit{Prerequisites.} Chapters 3, 4, 11 and 13. \textit{Register.} Entries 18.1 to 18.6 (1 definition, 3 theorems, 1 counterexample, 1 empirical hypothesis): 18.1 Volume is not evidence; 18.2 Garbling; 18.3 Teacher accounting; 18.4 Usability is not evidence; 18.5 Transformation ledger; 18.6 Which transformations help. \textit{Construction.} Readers expand a registered source under several transformations with a ledger and compute effective independent sources.
+
+\paragraph{Chapter 19. Recursive Generation and Collapse.} Training on generated data is modeled by refitting. In the Gaussian model, variance is preserved in expectation while almost every path collapses, the mean drifts although it converges, and a fraction of fresh data restores a stationary law. The modeling assumption and the empirical question about language models are kept separate.
+
+\noindent\textit{Prerequisites.} Chapter 3. \textit{Register.} Entries 19.1 to 19.5 (3 theorems, 1 modeling assumption, 1 empirical hypothesis): 19.1 Collapse under refitting; 19.2 Mean drift; 19.3 Anchored refit with fresh data; 19.4 Gaussian refit as model; 19.5 Decay in language models. \textit{Construction.} Readers simulate the recursion, estimate the exponent, and run a small recursive text experiment.
+
+\paragraph{Chapter 20. Evaluation and Adaptive Reuse.} Holdout evaluation is analyzed from the non-adaptive case through adaptive reuse. A single information bound controls the generalization gap through the mutual information between model and evaluation set, and this yields leakage budgets for adaptive queries and for finite descriptions. Contamination bias is bounded. The development and fresh-assessment roles are defined.
+
+\noindent\textit{Prerequisites.} Chapter 3. \textit{Register.} Entries 20.1 to 20.7 (1 definition, 5 theorems, 1 empirical hypothesis): 20.1 Non-adaptive holdout; 20.2 Information bound on generalization; 20.3 Adaptive transcript; 20.4 Finite description; 20.5 Contamination bias; 20.6 Development versus fresh assessment; 20.7 Leakage through generators. \textit{Construction.} Readers simulate adaptive overfitting against the bound, implement a leakage ledger, and evaluate the model of Chapter 17 on development and fresh partitions.
+
+\paragraph{Chapter 21. Calibration and Directed Repair.} Calibration is decomposed into a calibration term and a refinement term, recalibration is shown to change only the former, and label shift is shown to break calibration unless corrected. Directed repair is analyzed by feasibility of descent directions under regression constraints and by shadow prices, with sample sizes for resolving repair effects.
+
+\noindent\textit{Prerequisites.} Chapters 3 and 20. \textit{Register.} Entries 21.1 to 21.8 (7 theorems, 1 empirical hypothesis): 21.1 Log-loss decomposition; 21.2 Murphy decomposition; 21.3 Recalibration; 21.4 Label shift; 21.5 Feasible repair direction; 21.6 Shadow prices; 21.7 Sample size sufficient for repair; 21.8 Dominant error classes. \textit{Construction.} Readers draw reliability diagrams for an existing small model, recalibrate it, and perform constrained repair.
+
+\subsection{Part VI. Composition}
+
+\paragraph{Chapter 22. Interfaces, Contracts, and Modular Composition.} Modules are specified by contracts. Compatible contracts compose with a failure budget, a counterexample shows that omitting distributions from interfaces defeats composition, and fault localization is analyzed through ancestry graphs, including the impossibility of localizing faults in a chain from final outputs alone.
+
+\noindent\textit{Prerequisites.} Chapters 1 and 11. \textit{Register.} Entries 22.1 to 22.7 (1 definition, 4 theorems, 1 counterexample, 1 modeling assumption): 22.1 Contract; 22.2 Composition; 22.3 Contracts that omit distribution; 22.4 Fault model; 22.5 Single-fault localization; 22.6 Separability; 22.7 Minimal diagnoses. \textit{Construction.} Readers implement runtime contracts, inject faults, and localize them by ancestry.
+
+\paragraph{Chapter 23. The Assembled Pipeline.} The modules built in earlier chapters, from the tokenizer to the contract harness, are assembled into a pipeline, and the chapter asks what survives composition. End-to-end failure, information, and evaluation budgets are derived, and stage-wise correctness is shown to be compatible with pipeline failure. The dominant failure modes are left as an empirical outcome of the reader's own construction.
+
+\noindent\textit{Prerequisites.} Chapters 11, 13, 14, 17, 18, 19, 20, 21 and 22. \textit{Register.} Entries 23.1 to 23.6 (1 definition, 3 theorems, 1 counterexample, 1 empirical hypothesis): 23.1 End-to-end failure budget; 23.2 Pipeline information budget; 23.3 Evaluation budget for the pipeline; 23.4 Stage-wise correctness, end-to-end failure; 23.5 Dominant failure modes; 23.6 Training stage contract. \textit{Construction.} Readers assemble the fifteen modules, audit the budgets, and produce per-module failure logs.
+
+\subsection{Part VII. Boundaries}
+
+\paragraph{Chapter 24. Distributed Capability and the Scope of Restriction.} The boundary of research that contributes to model training is treated as a classification problem. Total variation limits any restriction based on observable features, base rates drive precision, joint structure can separate an assembled operation from indistinguishable components, possible usefulness does not identify purpose, and fixed compute thresholds lose meaning as efficiency grows. Each result is stated with its assumptions, and estimates of growth and heterogeneity are empirical.
+
+\noindent\textit{Prerequisites.} Chapters 3 and 22. \textit{Register.} Entries 24.1 to 24.10 (1 definition, 6 theorems, 2 counterexamples, 1 empirical hypothesis): 24.1 Distributed capability; 24.2 Detection limit; 24.3 Area under the ROC curve; 24.4 Base rate; 24.5 Joint versus marginal; 24.6 Product and marginal bounds; 24.7 Possible usefulness does not identify purpose; 24.8 Context-dependent contribution; 24.9 Fixed thresholds under efficiency growth; 24.10 Efficiency growth and heterogeneity. \textit{Construction.} Readers simulate detectors with specified feature laws and compare operating characteristics with the total variation bound.
+
+\paragraph{Chapter 25. Abundance, Selection, and Authority.} Cheap generation shifts value to selection, and selection against a noisy proxy yields diminishing true gains. The final step is isolated as a normative argument: the ability to supervise internal research does not by itself establish legitimacy to determine others' access, and the premises needed for any such conclusion are listed.
+
+\noindent\textit{Prerequisites.} Chapters 3 and 24. \textit{Register.} Entries 25.1 to 25.5 (1 definition, 1 theorem, 1 empirical hypothesis, 2 normative arguments): 25.1 Proxy selection; 25.2 Premises of an access-restriction argument; 25.3 Control is not legitimacy; 25.4 Scope and error disclosure; 25.5 Effect on research programs. \textit{Construction.} Readers simulate proxy selection, then write an argument map that lists premises and the warrant of each.
+
+\section{Register of Principal Definitions and Results}
+
+The inventory is provisional: entries may be merged, split, or removed as chapters are written. Each entry gives a number, its form or forms of warrant (D, T, C, M, E, N), a statement, the assumptions under which the statement is made, and the earlier entries on which it depends. A dash means no dependence. Statements are written compactly, and the corresponding chapter supplies proofs, examples, and exercises.
+
+\subsection{Warrant Profile by Chapter}
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Chapter & D & T & C & M & E & N & Entries\\
+\midrule
+1 & 2 & 0 & 0 & 0 & 0 & 0 & 2\\
+2 & 2 & 1 & 1 & 0 & 1 & 0 & 5\\
+3 & 1 & 4 & 1 & 0 & 0 & 0 & 6\\
+4 & 2 & 2 & 1 & 1 & 0 & 0 & 5\\
+5 & 1 & 4 & 0 & 0 & 1 & 0 & 6\\
+6 & 1 & 4 & 1 & 0 & 0 & 0 & 6\\
+7 & 1 & 5 & 0 & 0 & 1 & 0 & 7\\
+8 & 0 & 5 & 1 & 0 & 1 & 0 & 7\\
+9 & 1 & 3 & 1 & 0 & 1 & 0 & 6\\
+10 & 0 & 6 & 1 & 0 & 1 & 0 & 8\\
+11 & 2 & 3 & 0 & 1 & 0 & 0 & 6\\
+12 & 2 & 2 & 1 & 0 & 1 & 0 & 6\\
+13 & 1 & 5 & 1 & 0 & 1 & 0 & 8\\
+14 & 2 & 4 & 1 & 1 & 1 & 0 & 9\\
+15 & 2 & 7 & 0 & 0 & 1 & 0 & 10\\
+16 & 3 & 4 & 1 & 0 & 1 & 0 & 9\\
+17 & 1 & 8 & 1 & 1 & 1 & 0 & 11\\
+18 & 1 & 3 & 1 & 0 & 1 & 0 & 6\\
+19 & 0 & 3 & 0 & 1 & 1 & 0 & 5\\
+20 & 1 & 5 & 0 & 0 & 1 & 0 & 7\\
+21 & 0 & 7 & 0 & 0 & 1 & 0 & 8\\
+22 & 1 & 4 & 1 & 1 & 0 & 0 & 7\\
+23 & 1 & 3 & 1 & 0 & 1 & 0 & 6\\
+24 & 1 & 6 & 2 & 0 & 1 & 0 & 10\\
+25 & 1 & 1 & 0 & 0 & 1 & 2 & 5\\
+\midrule
+All & 30 & 99 & 17 & 6 & 19 & 2 & 171\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Register}
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.85cm}>{\raggedright\arraybackslash}p{6.2cm}p{0.65cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{2.0cm}@{}}
+\toprule
+No. & Statement & W & Assumptions & Depends on\\
+\midrule
+\endfirsthead
+\toprule
+No. & Statement & W & Assumptions & Depends on\\
+\midrule
+\endhead
+\multicolumn{5}{@{}l}{\textbf{Chapter 1. Constrained Generative Systems}}\\
+\addlinespace[2pt]
+1.1 & \textbf{Formal setting.} Source collection $S$, background $K$ (assumptions and procedures, including any teacher), generator $G$, randomness $U$, verification $V$, acceptance rule $A$, training procedure $T$, with $D=G(S;K,U)$ and $M=T(A(D,V,S))$. & D & Components separable as stated & --\\
+\addlinespace[3pt]
+1.2 & \textbf{Forms of warrant.} Definition, theorem, counterexample, modeling assumption, empirical hypothesis, normative argument. & D & None & --\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 2. Representations, Transformations, and Equivalence}}\\
+\addlinespace[2pt]
+2.1 & \textbf{Task map.} A map $\phi:X\to Y$ and the induced equivalence $x\sim_\phi y$ iff $\phi(x)=\phi(y)$, with quotient $X/\phi$. & D & $\phi$ defined on all of $X$ & 1.1\\
+\addlinespace[3pt]
+2.2 & \textbf{Factorization.} A description map $\pi$ is lossless for a question $Q$ (that is, $Q=q\circ\pi$ for some $q$) iff $\pi(x)=\pi(x')$ implies $Q(x)=Q(x')$ \cite{flyxion2026lossless,flyxion2026sufficiency}. & T & $Q,\pi$ functions on one set & 2.1\\
+\addlinespace[3pt]
+2.3 & \textbf{Task-preserving transformation.} $\phi(G(x,u))=\phi(x)$ for every permitted variation $u$. & D & Permitted variations specified & 2.1\\
+\addlinespace[3pt]
+2.4 & \textbf{Invariants are task-relative.} A transformation can preserve one task map and destroy another (a paraphrase preserves topic and reverses negation). & C & Explicit pair of maps & 2.3\\
+\addlinespace[3pt]
+2.5 & \textbf{Adequacy of the task map.} The chosen $\phi$ captures every property an audience or application requires. Observable: downstream task performance or audience judgment. Falsified by systematic failures invisible to $\phi$. & E & Observer population stated & 2.3\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 3. Probability, Information, and Dependence}}\\
+\addlinespace[2pt]
+3.1 & \textbf{Information quantities.} Entropy, conditional entropy, relative entropy $D(P\|Q)$, mutual information, total variation $\mathrm{TV}(P,Q)$, Markov kernel, Markov chain. & D & Finite or standard Borel spaces & 2.1\\
+\addlinespace[3pt]
+3.2 & \textbf{Data-processing inequality.} For a chain $X\to Y\to Z$, $I(X;Z)\le I(X;Y)$. If $I(X;Z)<\infty$, equality holds iff $I(X;Y\mid Z)=0$, that is, iff $X\to Z\to Y$ is also a chain \cite{cover2006}. & T & Markov chain; finite $I(X;Z)$ for the equality case & 3.1\\
+\addlinespace[3pt]
+3.3 & \textbf{Fano's inequality.} $H(X\mid\hat X)\le h_b(P_e)+P_e\log(|\mathcal X|-1)$. & T & Finite alphabet & 3.1\\
+\addlinespace[3pt]
+3.4 & \textbf{Test advantage.} For every event $B$, $|P(B)-Q(B)|\le \mathrm{TV}(P,Q)$, and $\mathrm{TV}\le\sqrt{D(P\|Q)/2}$ with $D$ in nats. & T & Measurable $B$ & 3.1\\
+\addlinespace[3pt]
+3.5 & \textbf{Synergy.} For independent uniform bits $E,V$ and $A=E\oplus V$: $I(E;A)=0$ while $I(E;A\mid V)=1$ bit. & C & Independence of $E,V$ & 3.1\\
+\addlinespace[3pt]
+3.6 & \textbf{Equicorrelated averages.} $\mathrm{Var}\big(\tfrac1N\sum R_j\big)=\tfrac{\sigma^2}{N}[1+(N-1)\rho]$; effective sample size $N/(1+(N-1)\rho)$. & T & Equal variances, equal pairwise correlations & --\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 4. Computational Cost and Description}}\\
+\addlinespace[2pt]
+4.1 & \textbf{Description complexity.} Definition: $K_U(x)=\min\{|p|:U(p)=x\}$. Invariance: for universal machines $U,U'$ there is a constant $c$ with $|K_U(x)-K_{U'}(x)|\le c$ for all $x$ \cite{li2019}. & D,T & Universal machines; the constant depends on the pair $(U,U')$ only & 2.1\\
+\addlinespace[3pt]
+4.2 & \textbf{Counting bound.} Fewer than $2^{n-k}$ strings of length $n$ satisfy $K(x)<n-k$. & T & Plain complexity & 4.1\\
+\addlinespace[3pt]
+4.3 & \textbf{Usable information.} $I_{\mathcal V}(X\to Y)=H_{\mathcal V}(Y)-H_{\mathcal V}(Y\mid X)$ for a predictor family $\mathcal V$ \cite{xu2020}. & D & $\mathcal V$ contains input-ignoring predictors & 3.1\\
+\addlinespace[3pt]
+4.4 & \textbf{Usability can rise under transformation.} With logistic predictors on raw bits, $I_{\mathcal V}((a,b)\to a\oplus b)=0$ while $I_{\mathcal V}(a\oplus b\to a\oplus b)=1$ bit, though Shannon information is equal. & C & Uniform independent bits & 4.3, 3.2\\
+\addlinespace[3pt]
+4.5 & \textbf{Learner as predictor family.} Conclusions about usability are relative to the chosen family $\mathcal V$. & M & Declared, not derived & 4.3\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 5. Generators, Parameters, and Randomness}}\\
+\addlinespace[2pt]
+5.1 & \textbf{Generator, faithfulness.} A generator $G(p,u)$ with output law $\mu_G$, reference law $\mu$, observer $\phi$; $G$ is $\varepsilon$-faithful iff $\mathrm{TV}(\phi_\#\mu_G,\phi_\#\mu)\le\varepsilon$. & D & Output law well defined & 2.1, 3.1\\
+\addlinespace[3pt]
+5.2 & \textbf{Seed sufficiency.} If $x=G(p,u)$ for a computable generator, then $K(x)\le L(G)+L(p)+L(u)+c$, so $(G,p,u)$ suffices to reproduce $x$. It is not necessary: distinct $u$ can yield the same $x$, and $x$ can have a description shorter than any seed; a generator that ignores $u$ gives $K(x)\le L(G)+L(p)+c$ for every seed. & T & Fixed universal machine; $G$ computable & 4.1\\
+\addlinespace[3pt]
+5.3 & \textbf{Indistinguishability.} If $G$ is $\varepsilon$-faithful, every $\phi$-measurable test has advantage at most $\varepsilon$. & T & Test depends on $x$ only through $\phi$ & 5.1, 3.4\\
+\addlinespace[3pt]
+5.4 & \textbf{Random-bit cost.} Any procedure that draws a sample from a finite law $\nu$ using fair bits consumes at least $H(\nu)$ bits in expectation, and an optimal tree consumes fewer than $H(\nu)+2$ \cite{knuth1976}. Sampling only $\phi(X)$ lowers the lower bound from $H(X)$ to $H(\phi(X))$, a difference of $H(X\mid\phi(X))$. The statement concerns random bits; arithmetic, memory, and tree construction are separate costs not bounded by entropy. & T & Finite support; fair-bit source; deterministic $\phi$ & 3.1, 5.1\\
+\addlinespace[3pt]
+5.5 & \textbf{Scarcity of compact generators.} All but a fraction $2^{-k}$ of $n$-bit objects have complexity at least $n-k$. & T & As 4.2 & 4.2\\
+\addlinespace[3pt]
+5.6 & \textbf{Audience equivalence classes.} Which $\phi$ a population of observers actually uses. Observable: forced-choice discrimination. Falsified when discrimination exceeds the $\varepsilon$ predicted by 5.3. & E & Observer population stated & 5.1\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 6. Procedural Geometry and Rewriting}}\\
+\addlinespace[2pt]
+6.1 & \textbf{D0L system.} Alphabet $\Sigma$, morphism $h$, axiom $w$, iterates $w_n=h^n(w)$, incidence matrix $M$. & D & $h$ a morphism of $\Sigma^*$ & 4.1\\
+\addlinespace[3pt]
+6.2 & \textbf{Complexity of iterates.} $K(w_n)\le d+2\log_2 n+c$ while $|w_n|=\Theta(\rho^n)$ for primitive $M$ with spectral radius $\rho>1$, so $K(w_n)/|w_n|\to0$ \cite{prusinkiewicz1990}. & T & Primitive incidence matrix & 6.1, 4.1\\
+\addlinespace[3pt]
+6.3 & \textbf{Invariant preservation.} Replacing every leaf by a node with two children preserves the tree property and doubles the leaf count. & T & Rule as stated & 6.1\\
+\addlinespace[3pt]
+6.4 & \textbf{Hutchinson.} A finite family of contractions on a complete metric space has a unique nonempty compact attractor \cite{hutchinson1981}. & T & Contractions on a complete space & --\\
+\addlinespace[3pt]
+6.5 & \textbf{Moran formula.} Under the open set condition, the Hausdorff dimension $s$ of a self-similar attractor solves $\sum_i r_i^s=1$ \cite{falconer2014}. & T & Similarities; open set condition & 6.4\\
+\addlinespace[3pt]
+6.6 & \textbf{Equal description size, different structure.} Two systems of the same number of maps yield a connected set and a totally disconnected set; compactness of description does not secure required constraints. & C & Explicit maps & 6.4\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 7. Superposition and Sound Synthesis}}\\
+\addlinespace[2pt]
+7.1 & \textbf{Shot noise.} $Y(t)=\sum_i h(t-T_i,M_i)$ driven by a marked Poisson process of intensity $\lambda$. & D & $h$ measurable, integrable & 3.1\\
+\addlinespace[3pt]
+7.2 & \textbf{Campbell mean and variance.} $\mathbb E\,Y=\lambda\int\mathbb E\,h$ and $\mathrm{Var}\,Y=\lambda\int\mathbb E\,h^2$ \cite{campbell1909,kingman1993}. & T & $h$ square integrable & 7.1\\
+\addlinespace[3pt]
+7.3 & \textbf{Gaussian limit.} The standardized shot noise converges in law to $N(0,1)$ as $\lambda\to\infty$. & T & $h$ bounded, $\int\mathbb E h^2>0$ & 7.2\\
+\addlinespace[3pt]
+7.4 & \textbf{Spectrum.} The fluctuation spectrum is $\lambda\,\mathbb E|H(f)|^2$ \cite{rice1944}. & T & Stationary; $h\in L^1\cap L^2$ & 7.2\\
+\addlinespace[3pt]
+7.5 & \textbf{Overdispersion.} For a Cox process with random integrated intensity $\Lambda$ over the window, the count has Fano factor $1+\mathrm{Var}(\Lambda)/\mathbb E(\Lambda)>1$ when $\Lambda$ is nonconstant. & T & $\Lambda$ random over the window, finite mean & 3.1\\
+\addlinespace[3pt]
+7.6 & \textbf{Maximum entropy.} Among laws with a given covariance the Gaussian maximizes differential entropy. & T & Finite covariance & 3.1\\
+\addlinespace[3pt]
+7.7 & \textbf{Discrimination of textures.} Listeners distinguish Poisson from clustered textures at matched rate and spectrum. Observable: forced-choice accuracy. Falsified by chance-level accuracy. & E & Stimuli matched on 7.4 & 7.4, 7.5\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 8. Cooperating Channels}}\\
+\addlinespace[2pt]
+8.1 & \textbf{Log-odds additivity.} Under conditional independence given $E$, posterior log-odds equal prior log-odds plus $\sum_k\mathrm{LLR}_k$. & T & Conditional independence & 3.1\\
+\addlinespace[3pt]
+8.2 & \textbf{Bhattacharyya bound.} $P_e\le\tfrac12\prod_k\rho_k$ with $\rho_k=\int\sqrt{p_0^{(k)}p_1^{(k)}}$. & T & Equal priors; conditional independence & 8.1\\
+\addlinespace[3pt]
+8.3 & \textbf{Precision-weighted fusion.} Among unbiased linear combinations of independent Gaussian cues, weights proportional to precision minimize variance, giving $1/\sum_k\tau_k$ \cite{ernst2002}. & T & Independent Gaussian noise & 3.1\\
+\addlinespace[3pt]
+8.4 & \textbf{Correlated channels.} For equicorrelated noise, $\mathbf 1^\top\Sigma^{-1}\mathbf 1=K/(\sigma^2(1+(K-1)\rho))$. & T & Equicorrelation & 8.3, 3.6\\
+\addlinespace[3pt]
+8.5 & \textbf{Context-dependent evidence.} A soundtrack uninformative about an event alone can be decisive given the image (the exclusive-or construction of 3.5). & C & As 3.5 & 3.5\\
+\addlinespace[3pt]
+8.6 & \textbf{Cost allocation.} Minimizing $\sum_k c_k(\tau_k)$ subject to $\sum_k\tau_k=T$ equalizes marginal costs when each $c_k$ is convex and differentiable. & T & Convex differentiable costs & 8.3\\
+\addlinespace[3pt]
+8.7 & \textbf{Added value.} Perceived event identity shifts with the soundtrack beyond an additive prediction \cite{chion1994}. Observable: perceptual reports. Falsified by a purely additive fit. & E & Stimuli controlled & 8.1, 8.5\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 9. Continuity, Identity, and Integration Capacity}}\\
+\addlinespace[2pt]
+9.1 & \textbf{Identity chain.} Latent identity among $m$ values persists with probability $1-\delta$; entropy rate $h_b(\delta)+\delta\log(m-1)$. & D & Symmetric transitions; uniform stationary law & 3.1\\
+\addlinespace[3pt]
+9.2 & \textbf{Capacity converse.} If the novelty rate $R$ exceeds capacity $C$, then $P_e\ge1-C/R-1/(nR)$. & T & Memoryless channel; uniform messages & 3.2, 3.3\\
+\addlinespace[3pt]
+9.3 & \textbf{Accumulation.} If each $R_j<C$ but $\sum_jR_j>C$, the combined stream cannot be reliably integrated. & T & Additive novelty rates & 9.2\\
+\addlinespace[3pt]
+9.4 & \textbf{Detection delay.} Any sequential test with error rates $\alpha,\beta$ has $\mathbb E_1[N]\ge d_b(1-\beta\|\alpha)/D(P_1\|P_0)$ \cite{wald1945}. & T & I.i.d. observations; stopping rule & 3.2, 3.4\\
+\addlinespace[3pt]
+9.5 & \textbf{Fluency without continuity.} Passages generated conditionally independently given a prompt carry definition-identity entropy $\log m$ per passage, whatever their local quality. & C & Independent draws of definitions & 9.1\\
+\addlinespace[3pt]
+9.6 & \textbf{Integration capacity.} Tolerance for camera movement, cuts, and named characters shows threshold behavior \cite{cowan2001,pylyshyn1988}. Observable: tracking accuracy and comprehension. Falsified by absence of a threshold. & E & Stimulus rate controlled & 9.2\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 10. Constrained Uncertainty and Narrative Inference}}\\
+\addlinespace[2pt]
+10.1 & \textbf{Conservation of expected evidence.} $\mathbb E[\text{posterior}]=\text{prior}$; the expected log-score gain of the posterior over the prior equals $I(H;E)$. & T & Closed model & 3.1\\
+\addlinespace[3pt]
+10.2 & \textbf{Fair resolution.} If the resolution is drawn from the model, attention has nonnegative expected value. & T & Resolution drawn from the model & 10.1\\
+\addlinespace[3pt]
+10.3 & \textbf{Adaptive resolver.} $\min_h q(h)/\pi(h)\le1$ with equality iff $q=\pi$, so a resolver that sees the audience's posterior $q$ can make attention unrewarding. & T & Resolver observes $q$ & 10.1\\
+\addlinespace[3pt]
+10.4 & \textbf{Open hypothesis space.} A resolution outside the support of $q$ incurs infinite log loss; reserving mass $\varepsilon$ for $|\mathcal O|$ unspecified outcomes gives loss $\log(|\mathcal O|/\varepsilon)$ outside and raises the loss of each specified hypothesis by exactly $-\log(1-\varepsilon)$. & T & $q(h')=0$ & 10.3\\
+\addlinespace[3pt]
+10.5 & \textbf{Identifiability.} With $n$ independent clues and uniform prior, $P(\text{MAP wrong})\le\sum_{h\ne h^*}\rho_h^{\,n}$. & T & I.i.d. clues & 8.2, 10.1\\
+\addlinespace[3pt]
+10.6 & \textbf{Retrospective significance.} A clue's significance is $I(H;E_t\mid E_{-t})$; under conditional independence given $H$ it equals $I(H;E_t)-I(E_t;E_{-t})$ and can only decrease on learning the other clues; without it a clue with $I(H;E_t)=0$ can have significance 1 bit (synergy). & T & Conditionally independent clues or hidden Markov model & 3.5, 10.1\\
+\addlinespace[3pt]
+10.7 & \textbf{Coherent but unsupported pairs.} A question and answer can agree with each other while contradicting, exceeding, or lacking support in the registered source: if the source states that a bridge opened in 1932, the pair (``In which year did the bridge open?'', ``1936'') is internally coherent and unfaithful. Internal coherence therefore does not imply external fidelity. A question with several admissible answers is not thereby unfaithful. & C & Source registry fixed; support judged against it & 2.1\\
+\addlinespace[3pt]
+10.8 & \textbf{Constrained resolution and satisfaction.} Viewer or reader satisfaction depends on constraint of the resolution. Observable: ratings. Falsified by indifference to open resolution. & E & Matched narratives & 10.3\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 11. Provenance and Sources}}\\
+\addlinespace[2pt]
+11.1 & \textbf{Source registry.} Identifiers, provenance, permitted uses; provenance semiring $\mathbb N[X]$ \cite{green2007}. & D & Commutative semiring & 1.1\\
+\addlinespace[3pt]
+11.2 & \textbf{Universal property.} Every valuation $X\to\mathcal K$ into a commutative semiring extends uniquely to a homomorphism $\mathbb N[X]\to\mathcal K$. & T & Commutative semiring $\mathcal K$ & 11.1\\
+\addlinespace[3pt]
+11.3 & \textbf{Withdrawal propagation.} An item stays supported iff its provenance polynomial evaluates to true under the Boolean valuation that withdraws a source. & T & Monotone derivations & 11.2\\
+\addlinespace[3pt]
+11.4 & \textbf{Information accounting.} $I(\Theta;S,\Psi)=I(\Theta;S)+I(\Theta;\Psi\mid S)$; teacher share $\kappa=I(\Theta;\Psi\mid S)/I(\Theta;S,\Psi)$. & T & Teacher $\Psi$ a random variable & 3.2\\
+\addlinespace[3pt]
+11.5 & \textbf{Two independences.} Initialization independence (random weights) versus informational independence ($\kappa=0$). & D & None & 11.4\\
+\addlinespace[3pt]
+11.6 & \textbf{Background convention.} $K$ contains every teacher, tool, and procedure, and its contribution is never credited to $S$. & M & Declared & 1.1\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 12. Fidelity, Truth, and Verification}}\\
+\addlinespace[2pt]
+12.1 & \textbf{Faithfulness.} A bounded strength lattice $(\mathcal M,\le)$, assertions $(\varphi,m)$, source status $\sigma_S$; an assertion is faithful iff $m\le\sigma_S(\varphi)$. & D & Finite bounded lattice & 2.1, 11.1\\
+\addlinespace[3pt]
+12.2 & \textbf{Weakening.} Faithful assertions are closed under weakening; strengthening can destroy fidelity. & T & Order structure & 12.1\\
+\addlinespace[3pt]
+12.3 & \textbf{Four-valued status.} Entailed, contradicted, conflicted, unsupported, after Belnap \cite{belnap1977}; a transformation is status preserving if every claim keeps its status and conflict preserving if the set of conflicted claims is unchanged. & D & Closure under monotone rules & 12.1\\
+\addlinespace[3pt]
+12.4 & \textbf{Fidelity does not imply truth.} A faithful restatement of an erroneous source is faithful and false. & C & Explicit example & 12.1\\
+\addlinespace[3pt]
+12.5 & \textbf{Truth bound.} For claims entailed by $S$ under sound inference, $P(\text{true})\ge P(\text{faithful})-P(S\text{ invalid})$. & T & Sound rules; union bound & 12.4\\
+\addlinespace[3pt]
+12.6 & \textbf{Verifier accuracy.} Accuracy of automatic verifiers on qualification, negation, and modality. Observable: error rates on an annotated set. & E & Annotated set & 12.3\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 13. Dependence Among Judgments}}\\
+\addlinespace[2pt]
+13.1 & \textbf{Verifier error rates.} False-accept rate $\alpha$, false-reject rate $\beta$; unanimity composition. & D & None & 12.1\\
+\addlinespace[3pt]
+13.2 & \textbf{Fr\'echet bounds.} $\max(0,\sum_i\alpha_i-(k-1))\le P(\text{all accept}\mid\text{unfaithful})\le\min_i\alpha_i$; both ends are attained. & T & Marginals fixed, joint free & 13.1\\
+\addlinespace[3pt]
+13.3 & \textbf{Systematic error.} With per-input accept probability $a(x)$, $\mathbb E[a(X)^k]\ge(\mathbb E\,a(X))^k$; repeated runs help less than independence predicts. & T & Independent internal randomness per run & 13.1\\
+\addlinespace[3pt]
+13.4 & \textbf{Copied judgments.} Any number of verifiers that copy one judgment supply one independent contribution. & C & Explicit example & 13.1\\
+\addlinespace[3pt]
+13.5 & \textbf{Effective number of contributions.} For equicorrelated judgments the effective independent number is $N/(1+(N-1)\rho)$. & T & Equicorrelation & 3.6, 13.1\\
+\addlinespace[3pt]
+13.6 & \textbf{Error correlation.} Verifier errors are correlated across model families and prompts. Observable: pairwise error correlation on a labeled set. Falsified by near-zero correlation. & E & Labeled set & 13.5\\
+\addlinespace[3pt]
+13.7 & \textbf{Prevalence and precision.} With prevalence $q$ of good items, true-accept rate $\tau$, and false-accept rate $\alpha$, $\mathrm{PPV}=q\tau/(q\tau+(1-q)\alpha)$; maintaining $\mathrm{PPV}\ge1-\varepsilon$ requires $\alpha\le q\tau\varepsilon/((1-q)(1-\varepsilon))$. & T & True-accept rate $\tau$; prevalence $q$ known & 13.1, 3.1\\
+\addlinespace[3pt]
+13.8 & \textbf{Cascade order.} Under independence, expected screening cost is minimized by ordering stages by increasing $c_i/(1-s_i)$. & T & Independent stages & 13.1\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 14. Sequence Representation and Tokenization}}\\
+\addlinespace[2pt]
+14.1 & \textbf{Tokenizer.} Over a finite base alphabet $\Sigma$ (bytes) and a vocabulary $V$, a tokenizer is a pair of maps $\mathrm{enc}:\Sigma^*\to V^*$ and $\mathrm{dec}:V^*\to\Sigma^*$; it is lossless on $X\subseteq\Sigma^*$ iff $\mathrm{dec}\circ\mathrm{enc}=\mathrm{id}$ on $X$. & D & Finite $\Sigma$ and $V$ & 2.1\\
+\addlinespace[3pt]
+14.2 & \textbf{Losslessness is injectivity.} A decoder that is the identity on $X$ exists iff $\mathrm{enc}$ is injective on $X$; this is the factorization criterion of 2.2 with the identity as the question. & T & Total maps on $X$ & 14.1, 2.2\\
+\addlinespace[3pt]
+14.3 & \textbf{Source coding bound.} A uniquely decodable code over a $D$-letter alphabet satisfies Kraft's inequality $\sum_iD^{-\ell_i}\le1$ and has expected length at least $H(X)/\log D$; a prefix code of expected length below $H(X)/\log D+1$ exists \cite{cover2006}. & T & Finite source alphabet & 3.1\\
+\addlinespace[3pt]
+14.4 & \textbf{Byte-pair merging.} Starting from single bytes, repeatedly replace the most frequent adjacent pair of symbols in a training corpus by a new symbol, with a fixed tie-breaking rule, recording the merges in order \cite{gage1994,sennrich2016}. & D & Fixed corpus, tie rule, and merge count & 14.1\\
+\addlinespace[3pt]
+14.5 & \textbf{Properties of byte-pair encoding.} Training terminates after finitely many merges and is deterministic given corpus and tie rule; the encoder that applies the recorded merges in order is injective, because each new symbol expands to the pair it replaced. & T & Merges recorded in order; expansion table kept & 14.4, 14.2\\
+\addlinespace[3pt]
+14.6 & \textbf{Segmentation depends on the training corpus.} A tokenizer whose only merge is $(a,b)$ encodes the string $bababa$ in four tokens; a tokenizer whose only merge is $(b,a)$ encodes it in three. Token counts of a fixed text differ across tokenizers. & C & Explicit merge lists & 14.4\\
+\addlinespace[3pt]
+14.7 & \textbf{Per-token quantities are not comparable.} If $\mathrm{enc}$ is injective, $H(\mathrm{enc}(X))=H(X)$, so total code length is preserved while entropy per token is not; models over different tokenizers are compared by bits per byte, total negative log-likelihood divided by the number of bytes. & T & Injective encoder; same text distribution & 14.2, 3.1\\
+\addlinespace[3pt]
+14.8 & \textbf{Finite context.} A model reads windows of at most $T$ tokens; longer documents are split, and conclusions are relative to the splitting rule. & M & Declared & 14.1\\
+\addlinespace[3pt]
+14.9 & \textbf{Vocabulary size and small sources.} The effect of vocabulary size and tokenizer training data on held-out bits per byte at fixed compute. Observable: bits per byte across tokenizers. Falsified by no difference beyond seed variation. & E & Fixed compute and model width & 14.7\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 15. Likelihood Models and Embeddings}}\\
+\addlinespace[2pt]
+15.1 & \textbf{Autoregressive model.} A parametric family $p_\theta(x_{1:T})=\prod_{t=1}^Tp_\theta(x_t\mid x_{<t})$ over token sequences. & D & Finite vocabulary & 14.1\\
+\addlinespace[3pt]
+15.2 & \textbf{Factorization is no restriction.} Every law on $V^T$ has this form by the chain rule, so the autoregressive form restricts the parametrization of the conditionals and not the joint laws that can be represented. & T & Finite $V$ & 15.1, 3.1\\
+\addlinespace[3pt]
+15.3 & \textbf{Cross-entropy.} Expected negative log-likelihood per token equals $H(p)+D(p\|p_\theta)\ge H(p)$, with equality iff $p_\theta=p$; minimizing it minimizes relative entropy to the data law. & T & $p_\theta$ positive on the support of $p$ & 3.1, 15.1\\
+\addlinespace[3pt]
+15.4 & \textbf{Held-out estimate.} For a held-out sample independent of $\theta$, the empirical mean negative log-likelihood is an unbiased estimator of the cross-entropy, with variance $\sigma^2/k$ for $k$ independent documents. & T & Independent documents; finite variance & 15.3\\
+\addlinespace[3pt]
+15.5 & \textbf{Perplexity.} Perplexity is $\exp$ of the mean negative log-likelihood per token and is at least $\exp H(p)$; the uniform model over $V$ has perplexity $|V|$; bits per byte equals total negative log-likelihood in nats divided by $\ln2$ times the number of bytes. & T & Natural logarithms & 15.3, 14.7\\
+\addlinespace[3pt]
+15.6 & \textbf{Count models need smoothing.} A maximum-likelihood $n$-gram model assigns probability zero to unseen continuations and hence infinite loss on any held-out sequence that contains one; additive smoothing with $\alpha>0$ gives finite loss (compare 10.4). & T & Finite vocabulary & 15.3, 10.4\\
+\addlinespace[3pt]
+15.7 & \textbf{Embedding and unembedding.} An embedding matrix $E\in\mathbb R^{|V|\times d}$ sends token $v$ to row $E_v$; logits are $z=hW_U$ for a hidden vector $h\in\mathbb R^d$, and the next-token law is $\mathrm{softmax}(z)$. & D & Fixed width $d$ & 15.1\\
+\addlinespace[3pt]
+15.8 & \textbf{Softmax cross-entropy gradient.} For $\ell(z,y)=-\log\mathrm{softmax}(z)_y$, $\partial\ell/\partial z=\mathrm{softmax}(z)-e_y$, and $\mathrm{softmax}(z)=\mathrm{softmax}(z-c\mathbf 1)$ for every constant $c$. & T & Finite logits & 15.3\\
+\addlinespace[3pt]
+15.9 & \textbf{Softmax bottleneck.} With logits $hW_U$ and $h\in\mathbb R^d$, the row-centered matrix of log-probabilities over any set of contexts and tokens has rank at most $d$; a target family whose row-centered log-probability matrix has higher rank cannot be represented exactly \cite{yang2018}. & T & Logits linear in a $d$-dimensional hidden vector & 15.7\\
+\addlinespace[3pt]
+15.10 & \textbf{Counts versus neural models at small size.} Whether a small neural sequence model beats a smoothed $n$-gram model on held-out bits per byte at the size of the source. Observable: bits per byte under matched data and tokenizer. Falsified by no advantage beyond seed variation. & E & Same tokenizer and held-out set & 15.6\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 16. Attention and Architecture}}\\
+\addlinespace[2pt]
+16.1 & \textbf{Scaled dot-product attention.} For queries $Q$, keys $K$, values $V$ with key width $d_k$ and additive mask $B$, $\mathrm{Attn}(Q,K,V)=\mathrm{softmax}(QK^\top/\sqrt{d_k}+B)V$ with row-wise softmax; the causal mask has $B_{ts}=-\infty$ for $s>t$ and $0$ otherwise \cite{vaswani2017}. & D & Fixed widths & 15.7\\
+\addlinespace[3pt]
+16.2 & \textbf{Convexity and causality.} Each output row is a convex combination of value rows, and under the causal mask output row $t$ is unchanged by any change of the inputs at positions $s>t$. & T & Causal mask; queries, keys, and values computed position by position & 16.1\\
+\addlinespace[3pt]
+16.3 & \textbf{Order must be supplied.} Without positional information, unmasked attention of any depth is permutation equivariant, and a single causal layer is invariant at position $t$ under permutations of the tokens before $t$; this need not hold for two or more causal layers. & T & Queries, keys, and values computed token by token & 16.2\\
+\addlinespace[3pt]
+16.4 & \textbf{Positional information.} Absolute schemes add a position vector to each input; rotary schemes rotate each coordinate pair of queries and keys by an angle proportional to position \cite{su2021}. & D & Even key width for rotary & 16.1\\
+\addlinespace[3pt]
+16.5 & \textbf{Relative dependence of rotary scores.} With planar rotations $R_m$ applied at position $m$, $\langle R_mq,R_nk\rangle=\langle q,R_{n-m}k\rangle$, so the score depends on positions only through $n-m$. & T & Rotation angle linear in position & 16.4\\
+\addlinespace[3pt]
+16.6 & \textbf{Transformer.} An embedding, $L$ pre-normalized residual blocks $x\mapsto x+\mathrm{Attn}(\mathrm{LN}(x))$ and $x\mapsto x+\mathrm{MLP}(\mathrm{LN}(x))$, a final normalization, and an unembedding. & D & Fixed width, heads, and MLP width & 16.1, 15.7\\
+\addlinespace[3pt]
+16.7 & \textbf{Size and cost.} With width $d$, MLP width $4d$, and biases and normalization parameters ignored, one block has $12d^2$ parameters, and a forward pass costs about $12Ld^2+2LTd+|V|d$ multiply-adds per token at context length $T$. & T & Dense attention; counting convention stated & 16.6\\
+\addlinespace[3pt]
+16.8 & \textbf{Mask leak.} If the causal mask is shifted by one position, position $t$ attends to token $t+1$, which is the training target; the training loss then falls toward zero without learning the data law, and loss under correct generation is poor. The perturbation test of 16.2 detects the leak. & C & Shifted mask & 16.2\\
+\addlinespace[3pt]
+16.9 & \textbf{Position schemes at small size.} Whether absolute and rotary schemes differ in held-out bits per byte at the size of a small source. Observable: bits per byte at matched parameters. Falsified by no difference beyond seed variation. & E & Matched parameter count and compute & 16.5\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 17. Differentiation, Optimization, and Numerical Practice}}\\
+\addlinespace[2pt]
+17.1 & \textbf{Reverse-mode differentiation.} For a scalar computed by a directed acyclic graph of differentiable primitives, one backward sweep yields the gradient with respect to all inputs at a cost that is a bounded multiple of the forward cost, at most five for arithmetic operations \cite{baur1983,griewank2008}. & T & Differentiable primitives; graph recorded in forward order & --\\
+\addlinespace[3pt]
+17.2 & \textbf{Gradient checking.} For a function with bounded third derivative, $(f(x+h)-f(x-h))/2h=f'(x)+O(h^2)$; in floating point the rounding error grows as $1/h$, so the best step is of order $\varepsilon_{\mathrm{mach}}^{1/3}$. & T & $f\in C^3$; fixed precision & 17.1\\
+\addlinespace[3pt]
+17.3 & \textbf{Backward rules for primitives.} For $C=AB$, $\bar A=\bar CB^\top$ and $\bar B=A^\top\bar C$; for softmax cross-entropy, $\bar z=\mathrm{softmax}(z)-e_y$ (15.8); for elementwise maps, $\bar x=\bar y\odot f'(x)$. & T & Conformable shapes & 17.1, 15.8\\
+\addlinespace[3pt]
+17.4 & \textbf{Optimizers.} Gradient descent $\theta\leftarrow\theta-\eta g$; momentum; and Adam, with moment estimates $m,v$, bias correction, and update $\theta\leftarrow\theta-\eta\hat m/(\sqrt{\hat v}+\epsilon)$ \cite{kingma2015}. & D & Hyperparameters stated & 17.1\\
+\addlinespace[3pt]
+17.5 & \textbf{Gradient descent on smooth convex functions.} If $f$ is convex and $L$-smooth and $\eta\le1/L$, then $f(\theta_k)-f^*\le\|\theta_0-\theta^*\|^2/(2\eta k)$. & T & Convex, $L$-smooth, minimizer exists & 17.4\\
+\addlinespace[3pt]
+17.6 & \textbf{Nonconvex training objectives.} The objective of 16.6 is not convex; results for convex problems serve as local models and give no global guarantee for training. & M & Declared & 17.5, 16.6\\
+\addlinespace[3pt]
+17.7 & \textbf{Minibatch gradients.} For independent examples the minibatch gradient is unbiased with variance $\sigma^2/B$; for equicorrelated examples with correlation $\rho$ its variance equals that of $B/(1+(B-1)\rho)$ independent examples, so duplicated data reduces the effective batch. & T & Equal variances; equal correlations & 3.6, 17.4\\
+\addlinespace[3pt]
+17.8 & \textbf{Stable log-sum-exp.} $\log\sum_ie^{z_i}=c+\log\sum_ie^{z_i-c}$ for any $c$; with $c=\max_iz_i$ every exponent is at most zero and the sum lies in $[1,|V|]$, so neither overflow nor total underflow occurs, whereas the direct form overflows in single precision once some $z_i$ exceeds about $88.7$. & T & IEEE single precision for the numeric threshold & 15.8\\
+\addlinespace[3pt]
+17.9 & \textbf{Resumption equivalence.} If a run is a deterministic map $s_{t+1}=F(s_t,b_t)$ on a state $s_t$ of parameters, optimizer moments, step counter, and data and random generator positions, restoring the full state reproduces the uninterrupted run. Restoring only the parameters changes the trajectory, since Adam's moments and bias correction depend on history. & T,C & Deterministic kernels; full state saved & 17.4\\
+\addlinespace[3pt]
+17.10 & \textbf{Schedules and stability at small size.} Whether warmup and decay change the frequency of loss spikes and the final held-out loss. Observable: spike counts and bits per byte across schedules. Falsified by no difference beyond seed variation. & E & Matched seeds and budgets & 17.4\\
+\addlinespace[3pt]
+17.11 & \textbf{Training compute.} When matrix products dominate, forward cost is about $2N$ and backward cost about $4N$ floating-point operations per token for $N$ non-embedding parameters, so training on $D$ tokens costs about $6ND$ \cite{kaplan2020}. & T & Matrix-product-dominated cost; attention term neglected & 16.7, 17.3\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 18. Corpus Expansion}}\\
+\addlinespace[2pt]
+18.1 & \textbf{Volume is not evidence.} $I(\Theta;D\mid K)\le I(\Theta;S\mid K)$. & T & $U$ independent of $\Theta$ given $(S,K)$; $D=G(S;K,U)$ & 3.2\\
+\addlinespace[3pt]
+18.2 & \textbf{Garbling.} The Bayes risk of any estimator based on $D$ is at least the Bayes risk based on $S$. & T & $D$ a randomized function of $S$ & 18.1\\
+\addlinespace[3pt]
+18.3 & \textbf{Teacher accounting.} If the teacher lies outside $K$, $I(\Theta;D)\le I(\Theta;S)+I(\Theta;\Psi\mid S)$. & T & Teacher a random variable & 11.4, 18.1\\
+\addlinespace[3pt]
+18.4 & \textbf{Usability is not evidence.} Expansion can raise usable information without raising Shannon information. & C & As 4.4 & 4.4, 18.1\\
+\addlinespace[3pt]
+18.5 & \textbf{Transformation ledger.} Purpose, acceptance test, and effective independent sources $M_{\mathrm{eff}}$ for each transformation. & D & None & 11.1, 13.5\\
+\addlinespace[3pt]
+18.6 & \textbf{Which transformations help.} Effects of expansion on small-source training \cite{eldan2023,gunasekar2023,wang2023}. Observable: held-out loss under a fixed budget. Falsified by no difference from unexpanded training. & E & Fixed compute budget & 18.4\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 19. Recursive Generation and Collapse}}\\
+\addlinespace[2pt]
+19.1 & \textbf{Collapse under refitting.} Under unbiased variance refitting, $\sigma_t^2$ is a nonnegative martingale with $\mathbb E\sigma_t^2=\sigma_0^2$ and $\sigma_t^2\to0$ almost surely at exponential rate $\psi(k/2)-\log(k/2)$ per generation, $k=n-1$ \cite{shumailov2024}. & T & I.i.d. Gaussian samples, $n\ge2$ & 3.1\\
+\addlinespace[3pt]
+19.2 & \textbf{Mean drift.} $\mathbb E(\mu_t-\mu_0)^2=t\sigma_0^2/n$ although $\mu_t$ converges almost surely. & T & As 19.1 & 19.1\\
+\addlinespace[3pt]
+19.3 & \textbf{Anchored refit with fresh data.} Let $\sigma_{t+1}^2=(1-\lambda)W_t\sigma_t^2+\lambda\sigma_0^2$ with $W_t$ i.i.d. $\chi^2_k/k$ independent of the past and $\lambda\in(0,1]$. This is a random affine recursion $X_{t+1}=A_tX_t+B$ with $A=(1-\lambda)W$ and $B=\lambda\sigma_0^2$; since $\mathbb E\log A<\log(1-\lambda)\le0$ it has a unique stationary law, convergence from every start, and stationary mean $\sigma_0^2$ \cite{vervaat1979}. Pooling fresh and generated samples, or mixing distributions, defines different recursions that need their own analysis. & T & Recursion as stated; $\mathbb E\log^+B<\infty$; $\lambda>0$ & 19.1\\
+\addlinespace[3pt]
+19.4 & \textbf{Gaussian refit as model.} The refit recursion models recursive training. & M & Declared & 19.1\\
+\addlinespace[3pt]
+19.5 & \textbf{Decay in language models.} Whether recursively trained language models lose diversity when no fresh data enter, and whether any decay is describable by an exponential rate of the kind in 19.1. No quantitative correspondence is assumed. Observable: diversity metrics by generation at matched training budgets. Falsified by no decay without fresh data. & E & Matched training budgets; fixed diversity metrics & 19.4\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 20. Evaluation and Adaptive Reuse}}\\
+\addlinespace[2pt]
+20.1 & \textbf{Non-adaptive holdout.} Hoeffding's bound \cite{hoeffding1963}; union bound over $K$ candidates. & T & Model independent of the holdout & 3.4\\
+\addlinespace[3pt]
+20.2 & \textbf{Information bound on generalization.} $|\mathbb E[\text{gap}]|\le\sqrt{2\sigma^2I(W;T)/k}$ \cite{xu2017,russo2016}. & T & $\sigma$-sub-Gaussian loss & 3.1, 3.2\\
+\addlinespace[3pt]
+20.3 & \textbf{Adaptive transcript.} After $q$ rounds with $m$-ary answers, $|\mathbb E[\text{gap}]|\le\sqrt{2\sigma^2q\ln m/k}$ \cite{dwork2015}. & T & Answers from a finite alphabet & 20.2\\
+\addlinespace[3pt]
+20.4 & \textbf{Finite description.} For a model described by $b$ bits, $|\mathbb E[\text{gap}]|\le\sigma\sqrt{2b\ln2/k}$, a bound on the expectation over draws of training and evaluation data and not on the realized gap of one model. For $[0,1]$-valued loss and a class of at most $2^b$ predictors fixed before the evaluation sample, with probability at least $1-\eta$ every predictor's gap is at most $\sqrt{(b\ln2+\ln(2/\eta))/(2k)}$ (Hoeffding with a union bound). & T & Discrete parameters; second statement: bounded loss, class fixed before evaluation & 20.2, 20.1\\
+\addlinespace[3pt]
+20.5 & \textbf{Contamination bias.} For a fixed predictor and $[0,1]$-valued loss, replacing a fraction $c$ of the evaluation observations by contaminated ones changes the empirical mean loss by at most $c$. Contamination that alters training, selection, or tuning changes the predictor itself, and this bound does not cover that effect. & T & Predictor held fixed; bounded loss & 20.1\\
+\addlinespace[3pt]
+20.6 & \textbf{Development versus fresh assessment.} Development evaluations guide repair; a fresh assessment untouched by development supplies final evidence; a leakage ledger records queries. & D & None & 20.3\\
+\addlinespace[3pt]
+20.7 & \textbf{Leakage through generators.} Generator exposure to held-out material inflates measured performance. Observable: performance drop on a fresh assessment. Falsified by no drop. & E & Fresh assessment available & 20.6\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 21. Calibration and Directed Repair}}\\
+\addlinespace[2pt]
+21.1 & \textbf{Log-loss decomposition.} Expected log loss equals calibration error $\mathbb E\,D(\eta(f)\|f)$ plus refinement $\mathbb E\,H_b(\eta(f))$ \cite{degroot1983,gneiting2007}. & T & Binary outcome & 3.1\\
+\addlinespace[3pt]
+21.2 & \textbf{Murphy decomposition.} Brier score equals uncertainty minus resolution plus reliability \cite{murphy1973}. & T & Binary outcome & 21.1\\
+\addlinespace[3pt]
+21.3 & \textbf{Recalibration.} Replacing $f$ by $\eta(f)$ cannot raise expected loss and changes only the calibration term. & T & Proper scoring rule & 21.1\\
+\addlinespace[3pt]
+21.4 & \textbf{Label shift.} Odds scale by a constant factor $r$, so calibration under one distribution fails under another unless odds are rescaled \cite{saerens2002}. & T & Label shift & 21.1\\
+\addlinespace[3pt]
+21.5 & \textbf{Feasible repair direction.} A direction $d$ with $\nabla L_c\cdot d<0$ and $\nabla L_j\cdot d\le0$ exists iff $\nabla L_c\notin-\mathrm{cone}\{\nabla L_j\}$. & T & First-order locality (Farkas) & --\\
+\addlinespace[3pt]
+21.6 & \textbf{Shadow prices.} In convex constrained repair the sensitivity of the optimum to a regression tolerance $b_j$ is $-\lambda_j^*$ \cite{boyd2004}. & T & Convexity; Slater condition & 21.5\\
+\addlinespace[3pt]
+21.7 & \textbf{Sample size sufficient for repair.} For $[0,1]$-valued loss, $k\ge2\ln(4/\eta)/\delta^2$ independent examples per class suffice for both class means to lie within $\delta/2$ of their expectations with probability at least $1-\eta$, so that a true difference of at least $\delta$ is not reversed in sign by the estimates. Other procedures or heavier tails may need more; no universal necessity is claimed. & T & Bounded loss; independent examples & 20.1\\
+\addlinespace[3pt]
+21.8 & \textbf{Dominant error classes.} Which error classes dominate in small-source models. Observable: error-class frequencies on a fresh assessment. & E & Error taxonomy fixed in advance & 21.1\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 22. Interfaces, Contracts, and Modular Composition}}\\
+\addlinespace[2pt]
+22.1 & \textbf{Contract.} $P_i(x)\Rightarrow Q_i(f_i(x))$; for kernels, $M_i(x,Q_i)\ge1-\varepsilon_i$ on $P_i$. & D & Interface predicates stated & 1.1\\
+\addlinespace[3pt]
+22.2 & \textbf{Composition.} If $Q_i\subseteq P_{i+1}$, the pipeline meets the end-to-end contract, with failure probability at most $\sum_i\varepsilon_i$. & T & Acyclic pipeline & 22.1\\
+\addlinespace[3pt]
+22.3 & \textbf{Contracts that omit distribution.} Each module meets its contract and the composition fails when guarantees hold only for a distribution the upstream module does not supply. & C & Explicit example & 22.2\\
+\addlinespace[3pt]
+22.4 & \textbf{Fault model.} Deterministic propagation along a fixed ancestry graph, with at most one faulty module. & M & Declared & 11.1\\
+\addlinespace[3pt]
+22.5 & \textbf{Single-fault localization.} Under the fault model 22.4, the faulty module lies in the intersection of the ancestries of failing outputs minus the union of the ancestries of passing outputs. & T & Fault model 22.4 & 22.4, 11.1\\
+\addlinespace[3pt]
+22.6 & \textbf{Separability.} Faults are separable by outputs iff ancestry-signature columns are distinct; at least $\lceil\log_2m\rceil$ tests are needed; chain pipelines cannot be localized from final outputs alone. & T & As 22.5 & 22.5, 22.4\\
+\addlinespace[3pt]
+22.7 & \textbf{Minimal diagnoses.} Minimal diagnoses are the minimal hitting sets of the conflict sets \cite{reiter1987}. & T & Consistency-based diagnosis; fault model 22.4 & 22.5, 22.4\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 23. The Assembled Pipeline}}\\
+\addlinespace[2pt]
+23.1 & \textbf{End-to-end failure budget.} Let $B$ denote unfaithfulness and $A$ acceptance. If the stage budgets, composed by 22.2 with verifier composition governed by 13.2, give $\Pr(B\cap A)\le\varepsilon$, then $\Pr(B\mid A)=\Pr(B\cap A)/\Pr(A)\le\min\{1,\varepsilon/\Pr(A)\}$ whenever $\Pr(A)>0$. Selection can concentrate errors, so acceptance prevalence $\Pr(A)$ belongs in the contract. & T & Stage budgets bound the joint event $B\cap A$; $\Pr(A)>0$ & 22.2, 13.2\\
+\addlinespace[3pt]
+23.2 & \textbf{Pipeline information budget.} $I(\Theta;M\mid K)\le I(\Theta;S,\Psi,Z\mid K)$, where $Z$ collects external observations used by $V$ and $A$. Removing the conditioning on $K$ needs further independence assumptions. & T & Markov structure along the pipeline given $K$ & 18.1, 11.4\\
+\addlinespace[3pt]
+23.3 & \textbf{Evaluation budget for the pipeline.} Decisions $\lambda=h(E)$, including recalibration (21.3) and repair choices, make $M$ depend on $E$; the bounds of 20.2 and 20.3 apply with $W=M$. & T & As 20.2 & 20.2, 20.3, 21.3\\
+\addlinespace[3pt]
+23.4 & \textbf{Stage-wise correctness, end-to-end failure.} Unbiased per-stage variance estimates compose into collapse (19.1), and contract-respecting stages compose into failure (22.3). & C & As 19.1 and 22.3 & 19.1, 22.3\\
+\addlinespace[3pt]
+23.5 & \textbf{Dominant failure modes.} Which modules of the reader-built pipeline fail most. Observable: per-module failure logs. & E & Fault injection protocol fixed in advance & 22.4\\
+\addlinespace[3pt]
+23.6 & \textbf{Training stage contract.} Precondition: a corpus accepted with provenance (11.1) and a recorded tokenizer. Postcondition: a checkpoint with complete state (17.9), a log of data provenance references, and held-out bits per byte (14.7) on a development partition. Its failure budget $\varepsilon_{\mathrm{train}}$ enters 22.2. & D & Interfaces stated as in 22.1 & 22.1, 17.9, 14.7, 11.1\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 24. Distributed Capability and the Scope of Restriction}}\\
+\addlinespace[2pt]
+24.1 & \textbf{Distributed capability.} A composite capability decomposes into functions $g_1,\dots,g_m$ with contracts (22.1); an activity has observable features $\Phi$; a restriction $\rho$ maps features to block or allow, with false-block rate $\alpha$ and false-allow rate $\beta$. & D & Features observable & 22.1, 3.1\\
+\addlinespace[3pt]
+24.2 & \textbf{Detection limit.} $\alpha+\beta\ge1-\mathrm{TV}(P,Q)$ \cite{tsybakov2009}. & T & Feature laws $P$ (purpose) and $Q$ (other) & 24.1, 3.4\\
+\addlinespace[3pt]
+24.3 & \textbf{Area under the ROC curve.} $\mathrm{AUC}\le1-(1-\mathrm{TV})^2/2$. & T & As 24.2 & 24.2\\
+\addlinespace[3pt]
+24.4 & \textbf{Base rate.} Precision is $\pi(1-\beta)/(\pi(1-\beta)+(1-\pi)\alpha)$; a small base rate $\pi$ forces low precision unless $\alpha$ is smaller still. & T & Base rate $\pi$ known & 24.1\\
+\addlinespace[3pt]
+24.5 & \textbf{Joint versus marginal.} Two laws with identical marginals can have joint total variation $1/2$. & C & Explicit example & 24.1\\
+\addlinespace[3pt]
+24.6 & \textbf{Product and marginal bounds.} $\mathrm{TV}(\otimes P_i,\otimes Q_i)\le\sum_i\mathrm{TV}(P_i,Q_i)$; marginal TV never exceeds joint TV. & T & Product measures & 24.5\\
+\addlinespace[3pt]
+24.7 & \textbf{Possible usefulness does not identify purpose.} A deduplication method developed for archival preservation may assist corpus preparation. & C & Explicit example & 24.1\\
+\addlinespace[3pt]
+24.8 & \textbf{Context-dependent contribution.} $\Delta(r\mid C_1)\ne\Delta(r\mid C_2)$ arises under synergy. & T & Synergy (3.5) & 3.5, 24.7\\
+\addlinespace[3pt]
+24.9 & \textbf{Fixed thresholds under efficiency growth.} If effective compute is $E(t)F$ with $E(t)=E_0e^{rt}$, the capability-equivalent threshold is $F^*(t)=F^*(0)e^{-rt}$ \cite{hernandez2020,hooker2024}. & T & Exponential efficiency growth & 24.1\\
+\addlinespace[3pt]
+24.10 & \textbf{Efficiency growth and heterogeneity.} The rate $r$ and its dispersion across actors \cite{ho2024,sastry2024}. Observable: measured efficiency gains. Falsified by flat or homogeneous efficiency. & E & Comparable benchmarks & 24.9\\
+\addlinespace[3pt]
+\multicolumn{5}{@{}l}{\textbf{Chapter 25. Abundance, Selection, and Authority}}\\
+\addlinespace[2pt]
+25.1 & \textbf{Proxy selection.} For Gaussian proxy $S=Q+\epsilon$, $\mathbb E[Q\mid S]=\rho^2S$ and best-of-$N$ true gain is $\rho^2\,\mathbb E\max_iS_i\le\rho\sigma_Q\sqrt{2\ln N}$, asymptotically equal. & T & Gaussian quality and noise & 3.1\\
+\addlinespace[3pt]
+25.2 & \textbf{Premises of an access-restriction argument.} Magnitude of risk, effectiveness of the restriction, accountability, proportionality, legitimate authority. & D & None & 24.2\\
+\addlinespace[3pt]
+25.3 & \textbf{Control is not legitimacy.} Supervising one's own research does not establish that others are less trustworthy or that one should determine their access; the conclusion requires the premises of 25.2. & N & Premises of 25.2 & 25.2, 24.2\\
+\addlinespace[3pt]
+25.4 & \textbf{Scope and error disclosure.} A restriction should state its context, contribution, and threshold, and publish estimates of its false-block and false-allow rates. & N & Premises of 25.2 & 25.2, 24.8\\
+\addlinespace[3pt]
+25.5 & \textbf{Effect on research programs.} Restrictions and compute access shift the distribution of research programs pursued \cite{flyxion2026compute}. Observable: program diversity before and after. Falsified by no change. & E & Comparable populations & 24.10\\
+\addlinespace[3pt]
+\bottomrule
+\end{longtable}
+}
+
+\section{Modules of the Worked Construction}
+
+The training pipeline emerges as a worked construction. Each module specifies its inputs, outputs, assumptions, computational requirements, failure modes, and evaluation conditions, so that a reader can study source comparison without training a model, develop procedural examples without designing an optimizer, or study calibration using an existing small system. Numbers in parentheses refer to register entries. Computational requirements are stated qualitatively, because they depend on the scale the reader chooses. Modules M7 to M10 build the language model from tokenization to checkpointing, and no earlier module depends on them, so source comparison, procedural generation, and the other pathways of Section 3 do not require training a model.
+
+\subsection{M1. Source Registry (Chapter 11)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & Raw documents with origin and license information.\\
+\addlinespace[2pt]
+Outputs & Registered sources with stable identifiers, content hashes, permitted uses, and provenance annotations in $\mathbb N[X]$.\\
+\addlinespace[2pt]
+Assumptions & Sources are immutable once registered; identifiers are stable; permitted uses are recorded at registration (11.1, 11.6).\\
+\addlinespace[2pt]
+Computation & Linear in corpus size; a single processor suffices.\\
+\addlinespace[2pt]
+Failure modes & Duplicate sources under different identifiers; missing provenance; permitted-use drift.\\
+\addlinespace[2pt]
+Evaluation conditions & Audit of provenance completeness on a sample; withdrawal propagation test (11.3).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M2. Source Comparison (Chapter 12)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & A candidate statement and the registered passages it claims to represent.\\
+\addlinespace[2pt]
+Outputs & A four-valued status (12.3) and a strength comparison (12.1) for each statement.\\
+\addlinespace[2pt]
+Assumptions & A strength lattice is fixed in advance; only declared sound inference rules are used.\\
+\addlinespace[2pt]
+Computation & One classification per statement and passage set; rule-based or a small model.\\
+\addlinespace[2pt]
+Failure modes & Modality inflation; dropped qualifiers; negation reversal; collapse of a source conflict into one side.\\
+\addlinespace[2pt]
+Evaluation conditions & Annotated set with per-status accuracy; fidelity labels and truth labels kept separate (12.4, 12.5).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M3. Procedural Example Generator (Chapters 5 to 10)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & Parameters $p$, a grammar or template family, and a random seed.\\
+\addlinespace[2pt]
+Outputs & Examples with declared task-map invariants and recorded randomness.\\
+\addlinespace[2pt]
+Assumptions & The task map $\phi$ is specified (2.3); variation stays within permitted variations.\\
+\addlinespace[2pt]
+Computation & Inexpensive; a single processor suffices.\\
+\addlinespace[2pt]
+Failure modes & Invariant violation; loss of diversity (7.5); drift of defined terms (9.5); unfaithful constructed tasks (10.7).\\
+\addlinespace[2pt]
+Evaluation conditions & Automatic invariant checks; diversity measures; two-sample faithfulness test (5.3).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M4. Expansion with Ledger (Chapter 18)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & Registered sources and any teacher, declared in $K$.\\
+\addlinespace[2pt]
+Outputs & Candidate examples, each with a ledger entry giving purpose, transformation, acceptance test, and sources used.\\
+\addlinespace[2pt]
+Assumptions & The independence conditions of 18.1; teacher contributions logged in $K$ (11.6).\\
+\addlinespace[2pt]
+Computation & Depends on the transformation; template-based steps are inexpensive, model-based steps scale with the number of calls.\\
+\addlinespace[2pt]
+Failure modes & Unlogged teacher contribution; paraphrase flooding; overstated independence.\\
+\addlinespace[2pt]
+Evaluation conditions & Effective independent sources $M_{\mathrm{eff}}$ (18.5); comparison of usable-information gains (4.4).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M5. Dependence Audit and Deduplication (Chapter 13)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & Candidate set and the judgments of each verifier.\\
+\addlinespace[2pt]
+Outputs & Estimated error correlations, effective independent counts, and a deduplicated candidate set.\\
+\addlinespace[2pt]
+Assumptions & Pairwise error correlation is measurable on a labeled sample (13.6).\\
+\addlinespace[2pt]
+Computation & Near-linear in items with hashing; quadratic in the number of verifiers.\\
+\addlinespace[2pt]
+Failure modes & Near-duplicate leakage; shared-model errors that go unobserved.\\
+\addlinespace[2pt]
+Evaluation conditions & Observed unanimity error compared with the Fr\'echet interval (13.2) and the effective count (13.5).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M6. Verification and Acceptance (Chapters 12, 13)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & Candidates with M2 outputs and M5 dependence estimates.\\
+\addlinespace[2pt]
+Outputs & An accepted set with separate labels for fidelity and source reliability.\\
+\addlinespace[2pt]
+Assumptions & Verifier error rates are estimated on a labeled sample; stages are ordered by 21.2.\\
+\addlinespace[2pt]
+Computation & Dominated by the cost of the most expensive verification stage.\\
+\addlinespace[2pt]
+Failure modes & A single combined acceptance score that hides the kind of warrant; false accepts that scale with volume (13.7).\\
+\addlinespace[2pt]
+Evaluation conditions & False-accept rate $\alpha$ against a labeled sample; precision at the operating prevalence.\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M7. Tokenizer (Chapter 14)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & The development partition of the accepted corpus and a target vocabulary size.\\
+\addlinespace[2pt]
+Outputs & A recorded merge list, a vocabulary, and encoding and decoding functions.\\
+\addlinespace[2pt]
+Assumptions & Lossless on the corpus alphabet (14.2); trained only on development material; a fixed tie-breaking rule (14.4).\\
+\addlinespace[2pt]
+Computation & Training cost grows with corpus size and merge count; a naive implementation rescans the corpus at every merge, and incremental pair counts reduce this.\\
+\addlinespace[2pt]
+Failure modes & Round-trip failure on unseen bytes; training on evaluation material; token-count disparities across text types (14.6).\\
+\addlinespace[2pt]
+Evaluation conditions & Exact round trip on held-out text (14.2); tokens per byte and bits per byte on held-out text (14.7).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M8. Sequence Model (Chapters 15, 16)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & Token identifiers in windows of at most $T$ tokens (14.8).\\
+\addlinespace[2pt]
+Outputs & Next-token logits at every position and the loss of 15.3.\\
+\addlinespace[2pt]
+Assumptions & Causal masking (16.1); positional information supplied (16.3, 16.4); stated width, depth, and heads (16.6).\\
+\addlinespace[2pt]
+Computation & Forward cost as in 16.7; parameter count by the formula.\\
+\addlinespace[2pt]
+Failure modes & Mask leak (16.8); wrong normalization; positional errors; softmax bottleneck at small width (15.9).\\
+\addlinespace[2pt]
+Evaluation conditions & Causal perturbation test (16.2); permutation test (16.3); parameter count against 16.7; overfitting a single batch.\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M9. Differentiation Engine (Chapter 17)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & A recorded computation graph of differentiable primitives.\\
+\addlinespace[2pt]
+Outputs & Gradients of a scalar loss with respect to all parameters.\\
+\addlinespace[2pt]
+Assumptions & Differentiable primitives with stated backward rules (17.3); no hidden state outside the graph.\\
+\addlinespace[2pt]
+Computation & At most a small constant multiple of the forward cost (17.1); memory for stored intermediates.\\
+\addlinespace[2pt]
+Failure modes & Wrong backward rules; in-place modification of stored values; accumulation errors across shared parameters.\\
+\addlinespace[2pt]
+Evaluation conditions & Agreement with central differences at a step near $\varepsilon_{\mathrm{mach}}^{1/3}$ (17.2).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M10. Optimizer and Training Loop (Chapter 17)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & A model, an iterator over batches, and an optimizer configuration (17.4).\\
+\addlinespace[2pt]
+Outputs & Updated parameters, optimizer state, loss logs, and checkpoints.\\
+\addlinespace[2pt]
+Assumptions & Unbiased minibatches of independent examples (17.7); stable evaluation of the loss (17.8); full-state checkpoints (17.9).\\
+\addlinespace[2pt]
+Computation & About $6ND$ floating-point operations for $N$ non-embedding parameters and $D$ tokens (17.11).\\
+\addlinespace[2pt]
+Failure modes & Divergence and loss spikes; overflow in the softmax; duplicated data reducing the effective batch (17.7); incomplete checkpoints.\\
+\addlinespace[2pt]
+Evaluation conditions & Overfitting of a tiny batch; resumption equivalence test (17.9); loss against a smoothed $n$-gram baseline (15.6).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M11. Training on the Accepted Corpus (Chapters 17, 19)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & The accepted corpus, the tokenizer of M7, the model of M8, the differentiation engine of M9, the optimizer and loop of M10, and a declared configuration.\\
+\addlinespace[2pt]
+Outputs & A model checkpoint with complete state and a training log with data provenance references.\\
+\addlinespace[2pt]
+Assumptions & Small-scale training; a fixed random seed protocol; full-state checkpoints (17.9); the stage contract of 23.6.\\
+\addlinespace[2pt]
+Computation & Small models train on one accelerator or, for the smallest, on a processor; cost is about $6ND$ floating-point operations (17.11).\\
+\addlinespace[2pt]
+Failure modes & Recursive contamination and collapse (19.1); undeclared exposure to evaluation material; incomplete checkpoint state (17.9).\\
+\addlinespace[2pt]
+Evaluation conditions & Development metrics only; resumption equivalence (17.9); no use of the fresh assessment.\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M12. Evaluation and Leakage Ledger (Chapter 20)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & The model and evaluation sets split into development material and a fresh assessment.\\
+\addlinespace[2pt]
+Outputs & Metrics with confidence intervals and a ledger of queries $q$ with answer alphabet size $m$.\\
+\addlinespace[2pt]
+Assumptions & The fresh assessment is never exposed to the generator or to repair decisions (20.6).\\
+\addlinespace[2pt]
+Computation & Inexpensive relative to training.\\
+\addlinespace[2pt]
+Failure modes & Contamination; adaptive reuse; verbatim or paraphrased overlap with training data.\\
+\addlinespace[2pt]
+Evaluation conditions & Leakage bound 20.3; contamination estimate $c$ (20.5); performance drop on fresh material (20.7).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M13. Calibration and Error Classification (Chapter 21)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & Predictions with stated confidences and outcomes.\\
+\addlinespace[2pt]
+Outputs & Reliability diagrams, the calibration and refinement terms, and an error taxonomy with counts.\\
+\addlinespace[2pt]
+Assumptions & The evaluation distribution is stated (21.4); the taxonomy is fixed in advance.\\
+\addlinespace[2pt]
+Computation & Inexpensive.\\
+\addlinespace[2pt]
+Failure modes & Sparse bins; label shift between development and deployment; shifting taxonomy.\\
+\addlinespace[2pt]
+Evaluation conditions & Decomposition checks (21.1, 21.2); recalibration check (21.3).\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M14. Directed Repair (Chapter 21)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & An error class and a regression suite.\\
+\addlinespace[2pt]
+Outputs & A proposed change with measured targeted and regression effects.\\
+\addlinespace[2pt]
+Assumptions & First-order locality (21.5); convexity where shadow prices are used (21.6).\\
+\addlinespace[2pt]
+Computation & Repeated small-scale fine-tuning or optimization runs.\\
+\addlinespace[2pt]
+Failure modes & Regressions elsewhere; conflicting gradients; repair evaluated on material already used to guide it.\\
+\addlinespace[2pt]
+Evaluation conditions & Per-class sample size (21.7); fresh assessment after repair.\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{M15. Contract and Provenance Harness (Chapters 22, 23)}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{9.2cm}@{}}
+\toprule
+Inputs & The module graph with declared contracts.\\
+\addlinespace[2pt]
+Outputs & Runtime contract checks, an ancestry graph, and fault-localization reports.\\
+\addlinespace[2pt]
+Assumptions & Deterministic propagation along a fixed ancestry graph (22.4); contracts state distributions as well as sets (22.3).\\
+\addlinespace[2pt]
+Computation & Overhead proportional to the number of checked interfaces.\\
+\addlinespace[2pt]
+Failure modes & Chain pipelines that cannot be localized from final outputs (22.6); contracts that omit distributional requirements.\\
+\addlinespace[2pt]
+Evaluation conditions & Fault injection and recovery of the injected fault.\\
+\addlinespace[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Dependency Audit and Open Items}
+
+\subsection{Constructions and the Results They Require}
+
+Each construction in the later parts rests on a stated set of earlier results, so that no conceptual step is missing between the foundations and the assembled pipeline.
+
+\begin{center}\small
+\begin{tabular}{@{}p{5.6cm}p{6.4cm}@{}}
+\toprule
+Construction & Register entries relied on\\
+\midrule
+Language model from tokenizer to checkpoint & 14.2, 14.5, 14.7, 15.3, 15.8, 16.2, 16.8, 17.1, 17.2, 17.8, 17.9, 17.11\\
+Corpus expansion with a ledger & 18.1, 18.2, 18.3, 11.4, 13.5, 4.4\\
+Verification cascade & 12.3, 13.2, 13.3, 13.7, 13.8\\
+Training on the expanded corpus & 18.5, 19.1, 19.3, 19.4, 17.9, 15.3\\
+Held-out evaluation and fresh assessment & 20.2, 20.3, 20.5, 20.6\\
+Calibration and error classification & 21.1, 21.2, 21.3, 21.4\\
+Directed repair & 21.5, 21.6, 21.7, 20.6\\
+Modular composition of the pipeline & 22.2, 22.3, 22.6, 23.1, 23.4\\
+Boundary of research restrictions & 24.2, 24.4, 24.6, 24.7, 24.8, 25.3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Entries That Are Not Theorems}
+
+Empirical hypotheses, modeling assumptions, and normative arguments mark the places where the construction depends on observation, stipulation, or argument and not on proof. They are collected here so that their status is visible.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.9cm}p{0.5cm}p{9.6cm}@{}}
+\toprule
+No. & W & Subject\\
+\midrule
+2.5 & E & Adequacy of the task map\\
+4.5 & M & Learner as predictor family\\
+5.6 & E & Audience equivalence classes\\
+7.7 & E & Discrimination of textures\\
+8.7 & E & Added value\\
+9.6 & E & Integration capacity\\
+10.8 & E & Constrained resolution and satisfaction\\
+11.6 & M & Background convention\\
+12.6 & E & Verifier accuracy\\
+13.6 & E & Error correlation\\
+14.8 & M & Finite context\\
+14.9 & E & Vocabulary size and small sources\\
+15.10 & E & Counts versus neural models at small size\\
+16.9 & E & Position schemes at small size\\
+17.6 & M & Nonconvex training objectives\\
+17.10 & E & Schedules and stability at small size\\
+18.6 & E & Which transformations help\\
+19.4 & M & Gaussian refit as model\\
+19.5 & E & Decay in language models\\
+20.7 & E & Leakage through generators\\
+21.8 & E & Dominant error classes\\
+22.4 & M & Fault model\\
+23.5 & E & Dominant failure modes\\
+24.10 & E & Efficiency growth and heterogeneity\\
+25.3 & N & Control is not legitimacy\\
+25.4 & N & Scope and error disclosure\\
+25.5 & E & Effect on research programs\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{baur1983} Baur, W., and Strassen, V. (1983). The Complexity of Partial Derivatives. \emph{Theoretical Computer Science}, 22(3), 317--330.
+\bibitem{belnap1977} Belnap, N. D. (1977). A Useful Four-Valued Logic. In J. M. Dunn and G. Epstein (Eds.), \emph{Modern Uses of Multiple-Valued Logic}, 5--37. Reidel.
+\bibitem{boyd2004} Boyd, S., and Vandenberghe, L. (2004). \emph{Convex Optimization}. Cambridge University Press.
+\bibitem{campbell1909} Campbell, N. (1909). The Study of Discontinuous Phenomena. \emph{Proceedings of the Cambridge Philosophical Society}, 15, 117--136.
+\bibitem{chion1994} Chion, M. (1994). \emph{Audio-Vision: Sound on Screen}. Translated by C. Gorbman. Columbia University Press.
+\bibitem{cover2006} Cover, T. M., and Thomas, J. A. (2006). \emph{Elements of Information Theory}, 2nd ed. Wiley.
+\bibitem{cowan2001} Cowan, N. (2001). The Magical Number 4 in Short-Term Memory: A Reconsideration of Mental Storage Capacity. \emph{Behavioral and Brain Sciences}, 24(1), 87--114.
+\bibitem{degroot1983} DeGroot, M. H., and Fienberg, S. E. (1983). The Comparison and Evaluation of Forecasters. \emph{The Statistician}, 32(1/2), 12--22.
+\bibitem{dwork2015} Dwork, C., Feldman, V., Hardt, M., Pitassi, T., Reingold, O., and Roth, A. (2015). The Reusable Holdout: Preserving Validity in Adaptive Data Analysis. \emph{Science}, 349(6248), 636--638.
+\bibitem{eldan2023} Eldan, R., and Li, Y. (2023). TinyStories: How Small Can Language Models Be and Still Speak Coherent English? \emph{arXiv preprint} arXiv:2305.07759.
+\bibitem{ernst2002} Ernst, M. O., and Banks, M. S. (2002). Humans Integrate Visual and Haptic Information in a Statistically Optimal Fashion. \emph{Nature}, 415, 429--433.
+\bibitem{falconer2014} Falconer, K. (2014). \emph{Fractal Geometry: Mathematical Foundations and Applications}, 3rd ed. Wiley.
+\bibitem{flyxion2026compute} Flyxion (2026). Compute Access, Toolchain Familiarity, and the Diversity of Research Programs. Unpublished manuscript.
+\bibitem{flyxion2026lossless} Flyxion (2026). Lossless Projection. Unpublished manuscript.
+\bibitem{flyxion2026sufficiency} Flyxion (2026). Question-Relative Sufficiency in Learned World Models: From Safe Control to Independent Audit. Unpublished manuscript.
+\bibitem{gage1994} Gage, P. (1994). A New Algorithm for Data Compression. \emph{The C Users Journal}, 12(2), 23--38.
+\bibitem{gneiting2007} Gneiting, T., and Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. \emph{Journal of the American Statistical Association}, 102(477), 359--378.
+\bibitem{green2007} Green, T. J., Karvounarakis, G., and Tannen, V. (2007). Provenance Semirings. In \emph{Proceedings of the 26th ACM Symposium on Principles of Database Systems}, 31--40.
+\bibitem{griewank2008} Griewank, A., and Walther, A. (2008). \emph{Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation}, 2nd ed. SIAM.
+\bibitem{gunasekar2023} Gunasekar, S., et al. (2023). Textbooks Are All You Need. \emph{arXiv preprint} arXiv:2306.11644.
+\bibitem{hernandez2020} Hernandez, D., and Brown, T. B. (2020). Measuring the Algorithmic Efficiency of Neural Networks. \emph{arXiv preprint} arXiv:2005.04305.
+\bibitem{ho2024} Ho, A., Besiroglu, T., Erdil, E., Owen, D., Rahman, R., Guo, Z. C., Atkinson, D., Thompson, N., and Sevilla, J. (2024). Algorithmic Progress in Language Models. \emph{arXiv preprint} arXiv:2403.05812.
+\bibitem{hoeffding1963} Hoeffding, W. (1963). Probability Inequalities for Sums of Bounded Random Variables. \emph{Journal of the American Statistical Association}, 58(301), 13--30.
+\bibitem{hooker2024} Hooker, S. (2024). On the Limitations of Compute Thresholds as a Governance Strategy. \emph{arXiv preprint} arXiv:2407.05694.
+\bibitem{hutchinson1981} Hutchinson, J. E. (1981). Fractals and Self Similarity. \emph{Indiana University Mathematics Journal}, 30(5), 713--747.
+\bibitem{kaplan2020} Kaplan, J., McCandlish, S., Henighan, T., Brown, T. B., Chess, B., Child, R., Gray, S., Radford, A., Wu, J., and Amodei, D. (2020). Scaling Laws for Neural Language Models. \emph{arXiv preprint} arXiv:2001.08361.
+\bibitem{kingma2015} Kingma, D. P., and Ba, J. (2015). Adam: A Method for Stochastic Optimization. In \emph{International Conference on Learning Representations}.
+\bibitem{kingman1993} Kingman, J. F. C. (1993). \emph{Poisson Processes}. Oxford University Press.
+\bibitem{knuth1976} Knuth, D. E., and Yao, A. C. (1976). The Complexity of Nonuniform Random Number Generation. In J. F. Traub (Ed.), \emph{Algorithms and Complexity: New Directions and Recent Results}, 357--428. Academic Press.
+\bibitem{li2019} Li, M., and Vit\'anyi, P. (2019). \emph{An Introduction to Kolmogorov Complexity and Its Applications}, 4th ed. Springer.
+\bibitem{murphy1973} Murphy, A. H. (1973). A New Vector Partition of the Probability Score. \emph{Journal of Applied Meteorology}, 12(4), 595--600.
+\bibitem{prusinkiewicz1990} Prusinkiewicz, P., and Lindenmayer, A. (1990). \emph{The Algorithmic Beauty of Plants}. Springer.
+\bibitem{pylyshyn1988} Pylyshyn, Z. W., and Storm, R. W. (1988). Tracking Multiple Independent Targets: Evidence for a Parallel Tracking Mechanism. \emph{Spatial Vision}, 3(3), 179--197.
+\bibitem{reiter1987} Reiter, R. (1987). A Theory of Diagnosis from First Principles. \emph{Artificial Intelligence}, 32(1), 57--95.
+\bibitem{rice1944} Rice, S. O. (1944). Mathematical Analysis of Random Noise. \emph{Bell System Technical Journal}, 23(3), 282--332.
+\bibitem{russo2016} Russo, D., and Zou, J. (2016). Controlling Bias in Adaptive Data Analysis Using Information Theory. In \emph{Proceedings of the 19th International Conference on Artificial Intelligence and Statistics}.
+\bibitem{saerens2002} Saerens, M., Latinne, P., and Decaestecker, C. (2002). Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure. \emph{Neural Computation}, 14(1), 21--41.
+\bibitem{sastry2024} Sastry, G., et al. (2024). Computing Power and the Governance of Artificial Intelligence. \emph{arXiv preprint} arXiv:2402.08797.
+\bibitem{sennrich2016} Sennrich, R., Haddow, B., and Birch, A. (2016). Neural Machine Translation of Rare Words with Subword Units. In \emph{Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics}, 1715--1725.
+\bibitem{shumailov2024} Shumailov, I., Shumaylov, Z., Zhao, Y., Papernot, N., Anderson, R., and Gal, Y. (2024). AI Models Collapse When Trained on Recursively Generated Data. \emph{Nature}, 631, 755--759.
+\bibitem{su2021} Su, J., Lu, Y., Pan, S., Murtadha, A., Wen, B., and Liu, Y. (2021). RoFormer: Enhanced Transformer with Rotary Position Embedding. \emph{arXiv preprint} arXiv:2104.09864.
+\bibitem{tsybakov2009} Tsybakov, A. B. (2009). \emph{Introduction to Nonparametric Estimation}. Springer.
+\bibitem{vaswani2017} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, {\L}., and Polosukhin, I. (2017). Attention Is All You Need. In \emph{Advances in Neural Information Processing Systems 30}.
+\bibitem{vervaat1979} Vervaat, W. (1979). On a Stochastic Difference Equation and a Representation of Non-Negative Infinitely Divisible Random Variables. \emph{Advances in Applied Probability}, 11(4), 750--783.
+\bibitem{wald1945} Wald, A. (1945). Sequential Tests of Statistical Hypotheses. \emph{Annals of Mathematical Statistics}, 16(2), 117--186.
+\bibitem{wang2023} Wang, Y., Kordi, Y., Mishra, S., Liu, A., Smith, N. A., Khashabi, D., and Hajishirzi, H. (2023). Self-Instruct: Aligning Language Models with Self-Generated Instructions. In \emph{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics}.
+\bibitem{xu2017} Xu, A., and Raginsky, M. (2017). Information-Theoretic Analysis of Generalization Capability of Learning Algorithms. In \emph{Advances in Neural Information Processing Systems 30}.
+\bibitem{xu2020} Xu, Y., Zhao, S., Song, J., Stewart, R., and Ermon, S. (2020). A Theory of Usable Information Under Computational Constraints. In \emph{International Conference on Learning Representations}.
+\bibitem{yang2018} Yang, Z., Dai, Z., Salakhutdinov, R., and Cohen, W. W. (2018). Breaking the Softmax Bottleneck: A High-Rank RNN Language Model. In \emph{International Conference on Learning Representations}.
+\end{thebibliography}
+
+\end{document}
