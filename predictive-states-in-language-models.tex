@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.25in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+\setstretch{1.12}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\V}{\Sigma}
+\newcommand{\eos}{\ensuremath{\dashv}}
+
+\title{Predictive States in Language Models}
+\author{Flyxion\\ \normalsize Independent Researcher}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent A large language model assigns probabilities to the next symbol of a sequence, appends a sampled symbol, and repeats. The procedure can be described with the ordinary vocabulary of states and transitions, provided that the word \emph{state} is made precise. A state is whatever a system retains about the past in order to determine its future behaviour, and two pasts may share a state without loss exactly when they lead to the same distribution over continuations. From this criterion a continuous account can be built. Finite automata show which sequences a small language permits; probabilistic transitions show which permitted sequences are likely; Markov models of fixed order show what is lost when the state is a short window of recent words; and vector representations show how states can be learned, shared among related contexts, and composed. A transformer is then a learned function from a context to a representation used for next-token prediction. Ising models supply a second example of global structure arising from explicit local rules, with a mechanism that differs from that of the transformer. The resulting description is exact about the computation while leaving open the harder question of what particular learned features mean.
+\end{abstract}
+
+\vspace{1.5em}
+\noindent\textbf{Keywords:} language models, Markov chains, finite automata, regular languages, predictive states, vector representations, transformers, Ising models
+
+\newpage
+\setcounter{page}{1}
+
+\section{Sequences and States}
+
+Fix a finite set $\V$ of symbols, called a \emph{vocabulary}. The symbols may be letters, words, or the fragments of words that are called \emph{tokens} in current practice. A \emph{string} is a finite sequence of symbols, the set of all strings over $\V$ is written $\V^{*}$, and a \emph{formal language} is any subset of $\V^{*}$. A probabilistic language model assigns to each history $h \in \V^{*}$ a probability distribution $P(\,\cdot \mid h)$ over $\V \cup \{\eos\}$, where $\eos$ is a marker meaning that the string has ended. The probability of a complete string $x_1 \cdots x_n$ is then the product
+\begin{equation}
+P(x_1 \cdots x_n) = \left[\prod_{t=1}^{n} P(x_t \mid x_1 \cdots x_{t-1})\right] P(\eos \mid x_1 \cdots x_n).
+\label{eq:chain}
+\end{equation}
+Equation~\eqref{eq:chain} is the chain rule of probability and involves no assumption about language. Every probability distribution on $\V^{*}$ can be written in this form. The converse needs care, since arbitrarily chosen conditional distributions may allow generation to continue forever with positive probability, in which case the probabilities of the completed strings sum to less than one. To cover both cases, let $\eos$ be absorbing, so that once it has been emitted it is emitted at every later step. The conditional distributions then define a process that always continues, whether or not the string it spells ever ends. Equation~\eqref{eq:chain} gives the probability that this process spells $x_1 \cdots x_n$ and then emits $\eos$, after which nothing remains to be chosen. The substantive questions concern how the conditional distributions are represented, how much of the history each of them consults, and how they are obtained from examples. Shannon's early approximations to English already followed this pattern, generating text symbol by symbol from statistics of progressively longer contexts and observing that the output came to resemble English more closely as the context grew \cite{shannon1948}. Markov had earlier analysed the alternation of vowels and consonants in Pushkin's \emph{Eugene Onegin} as a chain of dependent trials \cite{markov1913}.
+
+The history grows without bound, and a system that generates sequences cannot in general carry all of it in a fixed amount of storage. It carries a summary. Let $\varphi$ be a function sending each history to such a summary, and let the model compute its prediction from $\varphi(h)$ alone. The function loses nothing that matters for prediction precisely when histories with the same summary have the same future. This idea can be stated independently of any machine.
+
+\begin{definition}
+For a history $h$ of positive probability and a finite sequence $f$ over $\V \cup \{\eos\}$, let $P(f \mid h)$ be the probability that the continuation of $h$ begins with $f$. Two such histories $h$ and $h'$ are \emph{predictively equivalent} if $P(f \mid h) = P(f \mid h')$ for every $f$. The equivalence classes are the \emph{predictive states} of the process.
+\end{definition}
+
+\noindent Because the definition compares all finite beginnings of the future, and not only completed strings, it separates histories that differ in what they go on to produce even when neither will ever stop. Histories of probability zero, such as \emph{dog the} in the toy language below, lie outside the construction, because at such histories the source distribution does not uniquely determine a conditional continuation law. A model defined by a formula may still return one, but that is a property of the model which the source cannot confirm or contradict.
+
+A summary $\varphi$ is \emph{sufficient} if $\varphi(h) = \varphi(h')$ implies that $h$ and $h'$ are predictively equivalent. A sufficient summary may preserve more distinctions than necessary, but it may never merge two histories whose futures differ. The coarsest sufficient summary is the predictive state itself, a construction studied in the physics of complex systems under the name of causal states \cite{shalizi2001}. The criterion gives a single question that can be asked of every model considered below: which histories does it treat as the same, and do those histories in fact have the same continuations?
+
+\section{A Language Small Enough to Inspect}
+
+Consider a language over the words \emph{the}, \emph{cat}, \emph{dog}, \emph{often}, \emph{sleeps}, and \emph{runs}, whose sentences consist of \emph{the}, then \emph{cat} or \emph{dog}, then any number of repetitions of \emph{often}, then \emph{sleeps} or \emph{runs}. In the notation of regular expressions it is
+\begin{equation}
+L = \texttt{the (cat | dog) often* (sleeps | runs)}.
+\end{equation}
+A \emph{finite automaton} is a machine with a finite set of states, a designated initial state, a set of accepting states, and a rule saying which state follows when a given symbol is read. It \emph{accepts} a string if reading the string from the initial state ends in an accepting state. A language is \emph{regular} if some finite automaton accepts exactly its strings, and this class coincides with the class of languages described by regular expressions \cite{kleene1956,rabin1959}. The language $L$ is regular, and the states of its automaton have a plain interpretation: nothing has been read, a determiner has been read, the subject is a cat, the subject is a dog, or the sentence is complete. Any symbol for which no arrow is drawn leads to a rejecting state from which there is no return.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/automaton.pdf}
+\caption{A probabilistic automaton for the toy language. Each arrow is labelled with a word and the probability of emitting it from the state at its tail. The state $q_F$ marks a completed sentence: it emits $\eos$ with probability one and remains there, by a loop that is not drawn. Deleting the numbers leaves an ordinary automaton that accepts the same sentences.}
+\label{fig:automaton}
+\end{figure}
+
+The automaton without its numbers answers a question of membership. It says that \emph{the dog often sleeps} is permitted and that \emph{dog the sleeps} is not, but it has no opinion about whether cats sleep more often than dogs do. Attaching a probability to each arrow, with the probabilities leaving any state summing to one, turns the recognizer into a generator \cite{rabin1963}. The completed state emits only the end marker, so that the five states, with these probabilities, form a complete description of the process, and generation ends with probability one. The generator visits only these five states; the complete recognizer additionally includes a rejecting sink for invalid inputs. In Figure~\ref{fig:automaton}, the verbs \emph{sleeps} and \emph{runs} have probabilities $0.64$ and $0.16$ after a cat and $0.24$ and $0.56$ after a dog, with the remaining $0.2$ in each case going to \emph{often}. With these values, the sentence \emph{the cat often sleeps} has probability $1 \times 0.6 \times 0.2 \times 0.64 = 0.0768$. The set of sentences with positive probability is called the \emph{support} of the distribution. Here the support is $L$, while the numbers rank the members of $L$ among themselves. A formal grammar concerns the support; frequency concerns the ranking. The two can be changed independently, since altering $0.64$ and $0.16$ to other positive values summing to $0.8$ leaves every sentence exactly as grammatical as before.
+
+The states $q_{\mathrm{cat}}$ and $q_{\mathrm{dog}}$ are distinct predictive states, because the probability of \emph{sleeps} differs between them. If the two verb distributions were made identical, the two states could be merged without any change in the probabilities assigned to future words, although the earlier word would still differ. Memory in this sense is relative to what remains to be predicted. For membership alone the corresponding statement is the Myhill--Nerode theorem: the number of states in the smallest deterministic automaton for a language equals the number of classes of histories that can be told apart by some continuation, and the language is regular exactly when that number is finite \cite{nerode1958}.
+
+\section{Markov Chains and the Content of the State}
+
+A \emph{Markov chain} is a random process in which the distribution of the next state depends on the present state and not otherwise on the path by which that state was reached. The automaton of Figure~\ref{fig:automaton} defines such a chain on its five states. A different chain arises if the state is taken to be the most recent word. This is the \emph{bigram model}. More generally, an \emph{$n$-gram model} takes as its state the preceding $n-1$ words and estimates each transition probability by counting how often each word followed that context in a body of training text, called a \emph{corpus}.
+
+The bigram model gives the correct next-word distribution immediately after the subject. It fails as soon as an adverb intervenes. The histories \emph{the cat often} and \emph{the dog often} end in the same word and therefore occupy the same state, so the model must give them the same prediction. Trained on unlimited data from the automaton, it would assign to \emph{sleeps} after \emph{often} the mixture $0.6 \times 0.64 + 0.4 \times 0.24 = 0.48$, although the correct value is $0.64$ for the cat and $0.24$ for the dog. No quantity of data repairs the error, because the information has been discarded before any probability is consulted. A trigram model handles one adverb and fails on two. In general, an $n$-gram model cannot distinguish the two histories once \emph{often} has been repeated $n-1$ times, whatever the value of $n$. The automaton handles every number of repetitions with the same two states, because it retains the one fact that matters and ignores the count of adverbs. The number of words remembered and the usefulness of what is remembered are therefore different quantities.
+
+It is sometimes said that a Markov chain has no memory. The statement is misleading, since a chain retains whatever its state encodes. A process with long dependencies becomes Markovian when the state is enlarged to include the relevant parts of the past. Consider a language model whose next-token distribution is a fixed function of the last $L$ tokens, with all internal representations computed from those tokens alone and any positions counted from the start of the window. Such a model is, with no approximation at all, a Markov chain whose states are the strings of length at most $L$: sampling a token $v$ moves the chain from the context $c$ to the context obtained by appending $v$ to $c$ and, if the result is too long, deleting its first symbol. The description is correct and nearly empty. With a vocabulary of $50{,}000$ tokens and a window of $1{,}000$, the number of full contexts is $50{,}000^{1000}$, a number with $4{,}699$ digits. No table of transitions could be written down, and almost no context in such a table would ever have been observed. What distinguishes one model of this kind from another is the function that computes the transition probabilities from the context.
+
+\section{Vectors in Place of Table Entries}
+
+An $n$-gram table treats every context as unrelated to every other. Having seen \emph{the cat sleeps} many times, it learns nothing about \emph{the kitten sleeps}. A \emph{neural language model} replaces the table with a parameterized numerical function. Each token is assigned a vector, a list of $d$ real numbers called its \emph{embedding}; a function of the embeddings of the context produces a vector $z_h \in \mathbb{R}^{d}$ representing the history; and each candidate next token $v$ is scored against it by means of an output vector $u_v$ and a constant $b_v$. The scores are converted into probabilities by the \emph{softmax} function,
+\begin{equation}
+P(v \mid h) = \frac{\exp(u_v \cdot z_h + b_v)}{\sum_{w} \exp(u_w \cdot z_h + b_w)},
+\label{eq:softmax}
+\end{equation}
+where the sum runs over all candidates. The parameters are adjusted so as to raise the probability of the tokens that actually occur in the corpus, which amounts to lowering the average of $-\log P(x_t \mid x_1\cdots x_{t-1})$, a quantity called the \emph{cross-entropy loss} \cite{bengio2003}. In expectation over the data this loss is smallest when the model's conditional distributions agree with those of the source. The objective thus rewards preserving the distinctions needed for accurate next-token prediction. It does not require that other distinctions be discarded, nor does it guarantee that training will find a sufficient representation.
+
+The toy language permits an exact illustration with $d = 1$. Restrict attention to the choice among \emph{often}, \emph{sleeps}, and \emph{runs} immediately after the subject, and let $z_h = +1$ when the subject is \emph{cat} and $z_h = -1$ when it is \emph{dog}. Take $u_{\mathrm{often}} = 0$, $u_{\mathrm{sleeps}} = \tfrac12 \ln(8/3)$, and $u_{\mathrm{runs}} = -\tfrac12 \ln(7/2)$, with $b_{\mathrm{often}} = \ln 0.2$, $b_{\mathrm{sleeps}} = \tfrac12 \ln(0.64 \times 0.24)$, and $b_{\mathrm{runs}} = \tfrac12 \ln(0.16 \times 0.56)$. Substituting these into equation~\eqref{eq:softmax} returns the probabilities $(0.2, 0.64, 0.16)$ for the cat and $(0.2, 0.24, 0.56)$ for the dog. A single coordinate now represents the outgoing distributions of the two automaton states. It does not by itself supply the rule that carries the subject through successive adverbs, which would have to be provided by the computation of $z_h$. The numerical representation additionally supplies a continuous family of intermediate predictions. A new noun such as \emph{lynx}, if training places it near $z = +1$, inherits the predictions learned for \emph{cat}, including predictions about constructions in which \emph{lynx} never appeared. Learned vectors of this kind were found to arrange words so that certain relations between them correspond approximately to differences of vectors \cite{mikolov2013}, although such regularities are empirical and partial.
+
+Sharing has a price, which is that not every table can be reproduced. Take any finite collection of histories as rows and the finite set of candidate tokens as columns, and let the entries be $\log P(v \mid h)$, which are finite because every softmax probability is positive. Subtract from each entry the mean of its row, then from each result the mean of its column.
+
+\begin{proposition}
+For any model of the form \eqref{eq:softmax} with $z_h \in \mathbb{R}^{d}$, any finite collection of histories, and a finite set of candidate tokens, the doubly centred matrix of log probabilities has rank at most $d$.
+\end{proposition}
+
+\begin{proof}
+The entry for $h$ and $v$ is $z_h \cdot u_v + b_v - a_h$, where $a_h$ is the logarithm of the denominator. Centring along rows and columns annihilates both $b_v$, which depends only on the column, and $a_h$, which depends only on the row. What remains is the product of the matrix of centred history vectors with the transpose of the matrix of centred output vectors, and each factor has only $d$ columns. The centring is needed for this bound, since the two terms that it removes can each add one to the rank of the uncentred matrix, for which the bound is $d+2$.
+\end{proof}
+
+A small dimension therefore forces histories to share structure. Where the source has that structure, the constraint is the reason the model can generalize; where it lacks it, the constraint is a source of error that further training cannot remove \cite{yang2018}.
+
+\section{Composition and Order}
+
+A history is made of parts, and a useful representation of the whole must be computed from representations of the parts. The simplest rule is addition: represent a sentence by the sum of the embeddings of its words. Since addition does not depend on order, \emph{dog bites man} and \emph{man bites dog} receive identical vectors, and every prediction computed from the sum treats them as the same history. Richer algebraic rules of composition have long been proposed, among them the binding of fillers to structural roles by tensor products \cite{smolensky1990} and composition guided by grammatical type \cite{coecke2010}. Such rules specify in advance how meanings combine. The transformer instead learns how to combine them.
+
+Order can be supplied by adding to each token embedding a second vector that encodes its position. The embeddings are then transformed repeatedly by two kinds of operation \cite{vaswani2017}. In \emph{attention}, each position $i$ computes a \emph{query} vector $q_i$, and each position $j$ no later than $i$ offers a \emph{key} vector $k_j$ and a \emph{value} vector $m_j$, all obtained from the current representations by learned linear maps. Position $i$ receives the weighted average
+\begin{equation}
+\sum_{j \le i} \alpha_{ij} m_j, \qquad \alpha_{ij} = \frac{\exp(q_i \cdot k_j / \sqrt{d_k})}{\sum_{l \le i} \exp(q_i \cdot k_l / \sqrt{d_k})},
+\label{eq:attention}
+\end{equation}
+where $d_k$ is the length of the keys. The restriction to $j \le i$ prevents a position from consulting words that have yet to be predicted. Several such averages are usually computed in parallel and combined. The second operation is a small \emph{feed-forward network}, consisting of linear maps separated by a nonlinear function, applied to each position separately. A \emph{layer} consists of both operations, each added to the representation it received, together with normalizations that keep the magnitudes stable, and a model stacks many layers.
+
+The role of position can be seen exactly. In a single layer without positional information, the output at the last position is unchanged when the earlier tokens are permuted, because equation~\eqref{eq:attention} is a weighted sum over a collection of keys and values that the permutation merely reorders. With several layers the restriction $j \le i$ already breaks this symmetry, since the intermediate representation at each earlier position depends on which tokens preceded it. Explicit positional information makes order directly available. In either case the vector finally produced at a position is far richer than a sum of word vectors: it depends on which tokens occur, where they occur, and how each has been reinterpreted in the light of the others.
+
+\section{The Transformer as a Constructor of States}
+
+The pieces can now be assembled. The model reads a context, computes through its layers a vector at the last position, and applies equation~\eqref{eq:softmax} to that vector to obtain a distribution over the next token. A token is drawn from the distribution, or chosen by some rule, and appended to the context, and the computation is repeated. The vector from which the prediction is read plays the part of $\varphi(h)$: it is the model's summary of the history for the purpose of predicting one step ahead. A summary that determines only the next token need not by itself determine the whole future, since two histories may agree about the next word and disagree about the word after it. The chain remains well defined because the model keeps the context and does not replace it with the final vector alone. When every step recomputes from the current window, the state of the generating chain is that window; the prediction vector is a view of that state shaped to answer the immediate question.
+
+Practical implementations often save the keys and values already computed at earlier positions, a store called the \emph{key--value cache}, to avoid repeating work. While nothing has left the window and positions are unchanged, this alters the cost and not the result. Once old tokens are discarded and the cache is carried forward, however, the retained keys and values in later layers may still bear the influence of tokens that are no longer present. Positions numbered from the beginning of the whole sequence likewise convey something that the tokens in the window do not. The operational state of such a system includes the cache and the relevant positional information, and the window alone no longer describes it.
+
+Nothing in this procedure is mysterious at the level of computation. Every operation is a specified arithmetic operation on specified numbers, and the numbers that are not supplied by the input were fixed by training. The difficulty lies elsewhere. The features that the layers compute were not named by a designer, several of them may be superimposed in the same coordinates, and the effect of a change in one place propagates through many others. Knowing the update rule of a system does not automatically confer knowledge of its regularities, as anyone who has studied a cellular automaton will recognize.
+
+The distinction drawn earlier between permitted and likely sequences also changes character. Since the exponential function is never zero, equation~\eqref{eq:softmax} with finite scores gives every token positive probability, so that under unrestricted sampling the support is the whole of $\V^{*}$. The model expresses learned grammatical preferences through its probabilities, without thereby identifying grammaticality with probability. Sampling restrictions, such as keeping only the few most probable tokens, can introduce exact zeros, and the resulting support is then a joint product of the learned function and the sampling rule.
+
+\section{What Finite Memory Does and Does Not Imply}
+
+Large language models are not ordinarily assembled by joining together automata for small regular languages. The small languages are instruments of explanation, which expose in a few states what a particular arrangement of memory can and cannot represent. They also mark where finite memory ends. The language of strings $a^{n}b^{n}$, consisting of some number of \emph{a}'s followed by the same number of \emph{b}'s, is not regular, because each value of $n$ calls for a different number of closing symbols and no finite set of states can keep them all apart. A model that recomputes from a fixed window loses the count once $n$ exceeds what the window can show. Limits appear even among regular languages. Determining whether a string contains an even number of \emph{a}'s requires only two states for a machine that updates its state as it reads, but a machine whose state is only the last $L$ symbols cannot answer for longer strings, since the discarded symbols may have changed the answer. For unbounded inputs, theoretical analysis shows that transformers of fixed size under stated assumptions face related difficulties with parity and with nested brackets \cite{hahn2020}, and results in this area depend heavily on the precise variant of the architecture and on what is allowed to grow with the length of the input \cite{strobl2024}. Text written by the model into its own context can serve as working notes and extend what it can compute, but when only a fixed window is retained those notes are bounded too.
+
+A system with a bounded context and cache, bounded positional information, a finite vocabulary, and arithmetic of fixed precision has finitely many configurations, and so it is a finite-state system in the strict sense. This fact should not be mistaken for a simplification. It does not show that a small automaton reproduces the behaviour, or that the minimal automaton could be constructed in practice. A modern computer is also finite, and the observation says little about which programs it runs well. The informative questions concern how the configurations are organized: which histories are brought together, which are held apart, and whether that organization matches the predictive structure of the source. Transformers were also preceded by networks that carry a hidden vector forward one symbol at a time, which make the analogy with a state especially direct and which were studied as models of temporal and grammatical structure from an early date \cite{elman1990}. A transformer instead obtains each prediction by attending over representations kept or recomputed for every position in its window, and does not compress the past into one vector of length $d$.
+
+\section{Local Interaction and Collective Order}
+
+A related lesson about complex behaviour comes from statistical physics. In an Ising model each of a finite set of units takes one of two values, $s_i \in \{-1, +1\}$, and every configuration $s$ of the whole system is assigned an energy
+\begin{equation}
+E(s) = -\sum_{i<j} J_{ij} s_i s_j - \sum_i h_i s_i .
+\end{equation}
+The coupling $J_{ij}$ favours agreement between units $i$ and $j$ when positive and disagreement when negative, and the field $h_i$ favours one value of unit $i$ over the other \cite{ising1925}. With finite couplings and fields and a temperature $T > 0$, measured in units where Boltzmann's constant is one, the equilibrium probability of a configuration is proportional to $\exp(-E(s)/T)$, the \emph{Boltzmann distribution}. One way of reaching it is to select a unit repeatedly at random, giving every unit a positive chance of selection, and to resample it given the others, with
+\begin{equation}
+P(s_i = +1 \mid \text{other units}) = \frac{1}{1 + \exp\!\left(-2\bigl(h_i + \sum_{j \ne i} J_{ij} s_j\bigr)/T\right)},
+\end{equation}
+taking $J_{ij} = J_{ji}$. This procedure, known as Glauber dynamics, is itself a Markov chain, whose state is the entire configuration \cite{glauber1963}. As the number of updates grows, the distribution of that state converges to the Boltzmann distribution from any starting configuration \cite{levin2017}. There is a second meeting point. When the units lie on an open line and interact only with their neighbours, the equilibrium distribution read from one end to the other is a Markov chain along the line, with position playing the part of time.
+
+Each update consults only the units coupled to the one being changed, yet the system as a whole may align, divide into competing regions, or settle into persistent patterns. The word \emph{synchronization}, borrowed from the study of coupled oscillators, conveys part of the intuition, but Ising units have no oscillating phase, and \emph{collective alignment} is the more exact expression. Hopfield showed that a network of such units with suitably chosen symmetric couplings can store patterns and recover them from partial cues by moving, one unit at a time, to configurations of lower energy \cite{hopfield1982}. Boltzmann machines extended the idea by learning couplings so that the equilibrium distribution approximates a distribution found in data \cite{ackley1985}. A later generalization of the Hopfield network has an update rule with the same mathematical form as an attention step \cite{ramsauer2021}, and the softmax of equation~\eqref{eq:softmax} has the form of a Boltzmann distribution over single tokens with negated score as energy.
+
+These correspondences are real and limited. A standard transformer does not generate text by letting a system of spins relax toward equilibrium. It performs a fixed sequence of layer computations for each new token, its attention weights are generally not symmetric between positions, and its causal restriction lets influence run in one direction only. A shared formula indicates that two systems weigh alternatives in a similar way, without showing that they arrive at their results by the same process. The Ising model contributes a clear case in which interacting parts produce structure that no part displays alone, and energy-based models provide the direct bridge from that case to learned distributions.
+
+\section{Explanation Without Mystery}
+
+The path from the toy automaton to the transformer keeps three questions in view: what constitutes a state, what determines its transitions, and how the parts of a system represent structure jointly. In a finite automaton the states are listed and the admissible transitions drawn. In a probabilistic automaton the transitions acquire weights. In an $n$-gram model the state is a short window, chosen in advance, which may or may not preserve what matters. In a neural model the summary of the past is a learned vector, related histories can share it, and its dimension limits the variety of predictions that it can express. In a transformer the summary is built anew at each step by letting positions consult one another across many layers. None of these stages requires an appeal to a kind of process outside ordinary computation. What grows from one stage to the next is the richness of the representation, and with it the difficulty of saying in advance which distinctions a trained system has learned to preserve. That difficulty is a legitimate subject of investigation, and it is better investigated once the mechanism that gives rise to it has been stated plainly.
+
+\begin{thebibliography}{99}
+
+\bibitem{ackley1985} Ackley, D.~H., Hinton, G.~E., and Sejnowski, T.~J. (1985). A Learning Algorithm for Boltzmann Machines. \emph{Cognitive Science}, 9(1), 147--169.
+
+\bibitem{bengio2003} Bengio, Y., Ducharme, R., Vincent, P., and Jauvin, C. (2003). A Neural Probabilistic Language Model. \emph{Journal of Machine Learning Research}, 3, 1137--1155.
+
+\bibitem{coecke2010} Coecke, B., Sadrzadeh, M., and Clark, S. (2010). Mathematical Foundations for a Compositional Distributional Model of Meaning. \emph{Linguistic Analysis}, 36, 345--384.
+
+\bibitem{elman1990} Elman, J.~L. (1990). Finding Structure in Time. \emph{Cognitive Science}, 14(2), 179--211.
+
+\bibitem{glauber1963} Glauber, R.~J. (1963). Time-Dependent Statistics of the Ising Model. \emph{Journal of Mathematical Physics}, 4(2), 294--307.
+
+\bibitem{hahn2020} Hahn, M. (2020). Theoretical Limitations of Self-Attention in Neural Sequence Models. \emph{Transactions of the Association for Computational Linguistics}, 8, 156--171.
+
+\bibitem{hopfield1982} Hopfield, J.~J. (1982). Neural Networks and Physical Systems with Emergent Collective Computational Abilities. \emph{Proceedings of the National Academy of Sciences}, 79(8), 2554--2558.
+
+\bibitem{ising1925} Ising, E. (1925). Beitrag zur Theorie des Ferromagnetismus. \emph{Zeitschrift f\"ur Physik}, 31, 253--258.
+
+\bibitem{kleene1956} Kleene, S.~C. (1956). Representation of Events in Nerve Nets and Finite Automata. In C.~E. Shannon and J.~McCarthy (Eds.), \emph{Automata Studies} (pp.~3--41). Princeton University Press.
+
+\bibitem{levin2017} Levin, D.~A., and Peres, Y. (2017). \emph{Markov Chains and Mixing Times} (2nd ed.; with contributions by E.~L. Wilmer). American Mathematical Society.
+
+\bibitem{markov1913} Markov, A.~A. (2006). An Example of Statistical Investigation of the Text Eugene Onegin Concerning the Connection of Samples in Chains. \emph{Science in Context}, 19(4), 591--600. (Original work published 1913.)
+
+\bibitem{mikolov2013} Mikolov, T., Yih, W., and Zweig, G. (2013). Linguistic Regularities in Continuous Space Word Representations. In \emph{Proceedings of NAACL-HLT 2013} (pp.~746--751).
+
+\bibitem{nerode1958} Nerode, A. (1958). Linear Automaton Transformations. \emph{Proceedings of the American Mathematical Society}, 9(4), 541--544.
+
+\bibitem{rabin1959} Rabin, M.~O., and Scott, D. (1959). Finite Automata and Their Decision Problems. \emph{IBM Journal of Research and Development}, 3(2), 114--125.
+
+\bibitem{rabin1963} Rabin, M.~O. (1963). Probabilistic Automata. \emph{Information and Control}, 6(3), 230--245.
+
+\bibitem{ramsauer2021} Ramsauer, H., Sch\"afl, B., Lehner, J., Seidl, P., Widrich, M., Adler, T., Gruber, L., Holzleitner, M., Pavlovi\'c, M., Sandve, G.~K., Greiff, V., Kreil, D., Kopp, M., Klambauer, G., Brandstetter, J., and Hochreiter, S. (2021). Hopfield Networks Is All You Need. In \emph{International Conference on Learning Representations}.
+
+\bibitem{shalizi2001} Shalizi, C.~R., and Crutchfield, J.~P. (2001). Computational Mechanics: Pattern and Prediction, Structure and Simplicity. \emph{Journal of Statistical Physics}, 104, 817--879.
+
+\bibitem{shannon1948} Shannon, C.~E. (1948). A Mathematical Theory of Communication. \emph{Bell System Technical Journal}, 27, 379--423, 623--656.
+
+\bibitem{smolensky1990} Smolensky, P. (1990). Tensor Product Variable Binding and the Representation of Symbolic Structures in Connectionist Systems. \emph{Artificial Intelligence}, 46(1--2), 159--216.
+
+\bibitem{strobl2024} Strobl, L., Merrill, W., Weiss, G., Chiang, D., and Angluin, D. (2024). What Formal Languages Can Transformers Express? A Survey. \emph{Transactions of the Association for Computational Linguistics}, 12, 543--561.
+
+\bibitem{vaswani2017} Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A.~N., Kaiser, {\L}., and Polosukhin, I. (2017). Attention Is All You Need. In \emph{Advances in Neural Information Processing Systems}, 30.
+
+\bibitem{yang2018} Yang, Z., Dai, Z., Salakhutdinov, R., and Cohen, W.~W. (2018). Breaking the Softmax Bottleneck: A High-Rank RNN Language Model. In \emph{International Conference on Learning Representations}.
+
+\end{thebibliography}
+\end{document}

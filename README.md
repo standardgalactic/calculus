@@ -1,5 +1,7 @@
 # Constraint Geometry
 
+[Predictive States in Language Models](https://standardgalactic.github.io/calculus/predictive-states-in-language-models.pdf)
+
 [The Distributed Conditions of Intelligence](https://standardgalactic.github.io/calculus/distributed-conditions-textbook.pdf)
 
 * [The Mathematical Limits of Generative Models](https://standardgalactic.github.io/calculus/distributed-conditions-oscilloscope.html)
@@ -87,5 +89,4 @@ It is intended for readers interested in deep structure: the unification of calc
 Identity after Collapse
 
 * [Audio Lectures](https://standardgalactic.github.io/calculus/working/)
-
 

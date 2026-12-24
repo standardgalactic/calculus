@@ -1,0 +1,24 @@
+\documentclass[11pt,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[->,>=Stealth,node distance=22mm and 30mm,on grid,auto,
+  every state/.style={minimum size=10mm,inner sep=1pt},initial text=]
+\node[state,initial] (s) {$q_0$};
+\node[state] (d) [right=24mm of s] {$q_1$};
+\node[state] (c) [above right=of d] {$q_{\mathrm{cat}}$};
+\node[state] (g) [below right=of d] {$q_{\mathrm{dog}}$};
+\node[state,accepting] (f) [below right=of c] {$q_F$};
+\path (s) edge node {the : 1} (d)
+      (d) edge node {cat : 0.6} (c)
+      (d) edge node[swap] {dog : 0.4} (g)
+      (c) edge[loop above] node {often : 0.2} ()
+      (g) edge[loop below] node {often : 0.2} ()
+      (c) edge[bend left=38] node {sleeps : 0.64} (f)
+      (c) edge[bend right=38] node[swap,pos=0.2] {runs : 0.16} (f)
+      (g) edge[bend left=38] node[pos=0.55] {sleeps : 0.24} (f)
+      (g) edge[bend right=38] node[swap] {runs : 0.56} (f);
+\end{tikzpicture}
+\end{document}
